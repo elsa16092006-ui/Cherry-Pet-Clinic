@@ -5,10 +5,13 @@
     <title>Data Hewan</title>
 </head>
 <body>
+    <hr>
     <p>
         Navigasi Modul 2:
         <a href="{{ route('pemilik.index') }}">Data Pemilik</a> |
-        <strong>Data Hewan</strong>
+        <strong>Data Hewan</strong> |
+        <a href="{{ route('pendaftaran.index') }}">Pendaftaran</a> |
+        <a href="{{ route('antrian.index') }}">Antrean Hari Ini</a>
     </p>
     <hr>
 

@@ -5,6 +5,14 @@
     <title>Data Pemilik Hewan</title>
 </head>
 <body>
+    <p>
+        Navigasi Modul 2:
+        <strong>Data Pemilik</strong> |
+        <a href="{{ route('hewan.index') }}">Data Hewan</a> |
+        <a href="{{ route('pendaftaran.index') }}">Pendaftaran</a> |
+        <a href="{{ route('antrian.index') }}">Antrean Hari Ini</a>
+    </p>
+    <hr>
     <h2>Daftar Pemilik Hewan</h2>
     <a href="{{ route('pemilik.create') }}">+ Tambah Pemilik Baru</a>
     <br><br>
