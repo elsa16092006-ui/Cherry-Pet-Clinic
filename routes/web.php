@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HewanController;
 use App\Http\Controllers\PemilikController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,3 +9,4 @@ Route::get('/', function () {
 });
 
 Route::resource('pemilik', PemilikController::class);
+Route::resource('hewan', HewanController::class);
