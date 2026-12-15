@@ -5,7 +5,6 @@
             <span>Cherry Pet Clinic</span>
         </a>
 
-        {{-- Tombol Hamburger (Hanya muncul di HP) --}}
         <button class="navbar__toggle" id="navToggle" aria-label="Buka menu">
             <i data-lucide="menu"></i>
         </button>
@@ -46,7 +45,13 @@
         font-weight: 700;
         font-size: 18px;
     }
-    .brand img { width: 40px; height: 40px; border-radius: 50%; }
+    .brand img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fff;
+        padding: 3px;
+    }
     .navbar__menu {
         display: flex;
         align-items: center;
@@ -58,11 +63,15 @@
         padding: 6px 0;
         position: relative;
     }
-    .navbar__menu a.aktif { font-weight: 600; }
+    .navbar__menu a.aktif {
+        font-weight: 600;
+    }
     .navbar__menu a.aktif::after {
         content: '';
         position: absolute;
-        bottom: 0; left: 0; right: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
         height: 2px;
         background: #C7DDF2;
         border-radius: 999px;
@@ -72,38 +81,65 @@
         color: var(--merah);
         border: 0;
         border-radius: 999px;
-        padding: 12px 26px;
+        padding: 10px 22px;
         font-weight: 700;
+        font-size: 13px;
+        letter-spacing: .5px;
         display: inline-flex;
         align-items: center;
         gap: 8px;
+        transition: .2s;
+    }
+    .navbar__menu .btn-login:hover {
+        background: var(--merah-muda);
+    }
+    .navbar__menu .btn-login svg {
+        width: 16px;
+        height: 16px;
     }
     .navbar__toggle {
         display: none;
         background: none;
         border: 0;
         color: #fff;
-        font-size: 30px;
         cursor: pointer;
+        padding: 4px;
     }
+    .navbar__toggle svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    /* ===== Navbar responsive ===== */
     @media (max-width: 768px) {
         .navbar__menu {
             display: none;
             position: absolute;
-            top: 72px; left: 0; right: 0;
+            top: 72px;
+            left: 0;
+            right: 0;
             background: var(--merah);
             flex-direction: column;
+            align-items: flex-start;
             padding: 20px;
             gap: 16px;
             box-shadow: 0 8px 20px rgba(0,0,0,.15);
         }
-        .navbar__menu.aktif { display: flex; }
-        .navbar__toggle { display: block; }
+        .navbar__menu.aktif {
+            display: flex;
+        }
+        .navbar__menu .btn-login {
+            width: 100%;
+            justify-content: center;
+        }
+        .navbar__toggle {
+            display: block;
+        }
     }
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const toggle = document.getElementById('navToggle');
         const menu = document.getElementById('menu');
         if (toggle && menu) {
