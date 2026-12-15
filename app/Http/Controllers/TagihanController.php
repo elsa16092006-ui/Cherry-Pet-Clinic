@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreDetailObatRequest;
+use App\Http\Requests\StoreDetailTindakanRequest;
+use App\Http\Requests\StoreTagihanRequest;
+use App\Models\Barang;
+use App\Models\DetailObat;
+use App\Models\DetailTindakan;
+use App\Models\Tagihan;
+use App\Services\StokKasirService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class TagihanController extends Controller
+{
+    public function __construct(private readonly StokKasirService $stokKasirService)
+    {
+    }
+
+    public function index(): View
+    {
+        $tagihans = Tagihan::query()
+            ->with(['pembayaran'])
+            ->latest('tgl_dibuat')
+            ->get();
+
+        return view('stok-kasir.tagihan.index', [
+            'tagihans' => $tagihans,
+            'service' => $this->stokKasirService,
+        ]);
+    }
+
+    public function show(Tagihan $tagihan): View
+    {
+        $tagihan->load(['detailTindakan', 'detailObat.barang', 'pembayaran']);
+        $barangs = Barang::query()->orderBy('nama_barang')->get();
+
+        return view('stok-kasir.tagihan.show', [
+            'tagihan' => $tagihan,
+            'barangs' => $barangs,
+            'service' => $this->stokKasirService,
+        ]);
+    }
+
+    public function store(StoreTagihanRequest $request): RedirectResponse
+    {
+        $tagihan = Tagihan::create($request->validated());
+
+        return redirect()
+            ->route('stok-kasir.tagihan.show', $tagihan)
+            ->with('success', 'Tagihan berhasil dibuat.');
+    }
+
+    public function storeTindakan(StoreDetailTindakanRequest $request, Tagihan $tagihan): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $tagihan) {
+            $data = $request->validated();
+
+            DetailTindakan::create([
+                'id_tagihan' => $tagihan->id_tagihan,
+                'id_layanan' => $data['id_layanan'],
+                'jumlah' => (int) $data['jumlah'],
+                'harga' => (float) $data['harga'],
+            ]);
+
+            $tagihan->refresh();
+            $tagihan->update([
+                'total_tagihan' => $this->stokKasirService->hitungTotalTagihan($tagihan),
+            ]);
+        });
+
+        return back()->with('success', 'Detail tindakan berhasil ditambahkan.');
+    }
+
+    public function storeObat(StoreDetailObatRequest $request, Tagihan $tagihan): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $tagihan) {
+            $data = $request->validated();
+
+            DetailObat::create([
+                'id_tagihan' => $tagihan->id_tagihan,
+                'id_barang' => $data['id_barang'],
+                'jumlah' => (int) $data['jumlah'],
+                'harga_satuan' => (float) $data['harga_satuan'],
+            ]);
+
+            $tagihan->refresh();
+            $tagihan->update([
+                'total_tagihan' => $this->stokKasirService->hitungTotalTagihan($tagihan),
+            ]);
+        });
+
+        return back()->with('success', 'Detail obat berhasil ditambahkan.');
+    }
+}
