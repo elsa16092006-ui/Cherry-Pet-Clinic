@@ -18,9 +18,9 @@ class StoreTagihanRequest extends FormRequest
             'id_pemeriksaan' => ['required', 'integer', Rule::exists('pemeriksaan', 'id_pemeriksaan')],
             'id_staff' => ['nullable', 'integer', Rule::exists('staff', 'id_staff')],
             'kode_pembayaran' => ['required', 'string', 'max:30', Rule::unique('tagihan', 'kode_pembayaran')],
-            'total_tagihan' => ['required', 'numeric', 'min:0'],
-            'status_tagihan' => ['required', 'string', 'max:30', Rule::in(['belum_lunas', 'sebagian', 'lunas', 'dibatalkan'])],
-            'tgl_dibuat' => ['required', 'date'],
+            'total_tagihan' => ['nullable', 'numeric', 'min:0'],
+            'status_tagihan' => ['nullable', 'string', 'max:30', Rule::in(['belum_lunas', 'sebagian', 'lunas', 'dibatalkan'])],
+            'tgl_dibuat' => ['nullable', 'date'],
         ];
     }
 }

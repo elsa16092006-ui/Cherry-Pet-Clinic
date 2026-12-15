@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Tagihan {{ $tagihan->kode_tagihan }}</title>
+    <title>Detail Tagihan {{ $tagihan->kode_pembayaran }}</title>
 </head>
 <body>
-    <h1>Detail Tagihan: {{ $tagihan->kode_tagihan }}</h1>
+    <h1>Detail Tagihan: {{ $tagihan->kode_pembayaran }}</h1>
     <p><a href="{{ route('stok-kasir.tagihan.index') }}">Kembali ke Daftar Tagihan</a></p>
 
     @if (session('success'))
@@ -61,7 +61,6 @@
         @csrf
         <input type="text" name="metode_bayar" placeholder="Metode (tunai, transfer, qris)" value="{{ old('metode_bayar') }}" required>
         <input type="number" name="nominal" step="0.01" min="0.01" placeholder="Nominal" value="{{ old('nominal') }}" required>
-        <input type="text" name="referensi" placeholder="No. referensi (opsional)" value="{{ old('referensi') }}">
         <button type="submit">Catat Pembayaran</button>
     </form>
 
@@ -86,10 +85,10 @@
     <h2>Riwayat Pembayaran & Struk</h2>
     <ul>
         @foreach ($tagihan->pembayaran as $bayar)
-            <li>Bayar {{ $bayar->metode_bayar }}: {{ number_format((float) $bayar->nominal, 0, ',', '.') }}</li>
+            <li>Bayar {{ $bayar->metode }} ({{ $bayar->no_transaksi }}): {{ number_format((float) $bayar->nominal, 0, ',', '.') }}</li>
         @endforeach
         @foreach ($tagihan->pengirimanStruk as $struk)
-            <li>Struk via {{ $struk->kanal }} ke {{ $struk->tujuan }} ({{ $struk->status_kirim }})</li>
+            <li>Struk via {{ $struk->saluran }} ({{ $struk->status_kirim }})</li>
         @endforeach
     </ul>
 </body>
