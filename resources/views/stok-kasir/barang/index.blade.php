@@ -69,5 +69,53 @@
             @endforelse
         </tbody>
     </table>
+
+<h2>Update Data Barang</h2>
+<form id="form-update-barang" method="POST" action="">
+    @csrf
+    @method('PUT')
+    <select id="pilih-barang-edit" onchange="setEditBarang(this)" required>
+        <option value="">-- Pilih Barang untuk Diedit --</option>
+        @foreach ($barangs as $barang)
+            <option
+                value="{{ route('stok-kasir.barang.update', $barang) }}"
+                data-kode="{{ $barang->kode_barang }}"
+                data-nama="{{ $barang->nama_barang }}"
+                data-satuan="{{ $barang->satuan }}"
+                data-harga="{{ $barang->harga_jual }}"
+                data-stok="{{ $barang->stok_saat_ini }}"
+                data-minimum="{{ $barang->batas_minimum }}"
+            >
+                {{ $barang->kode_barang }} - {{ $barang->nama_barang }}
+            </option>
+        @endforeach
+    </select>
+
+    <input type="text" id="edit-kode" name="kode_barang" placeholder="Kode barang" required>
+    <input type="text" id="edit-nama" name="nama_barang" placeholder="Nama barang" required>
+    <input type="text" id="edit-satuan" name="satuan" placeholder="Satuan" required>
+    <input type="number" id="edit-harga" name="harga_jual" step="0.01" min="0" placeholder="Harga jual" required>
+    <input type="number" id="edit-stok" name="stok_saat_ini" min="0" placeholder="Stok saat ini" required>
+    <input type="number" id="edit-minimum" name="batas_minimum" min="0" placeholder="Batas minimum" required>
+    <button type="submit">Update Barang</button>
+</form>
+
+<script>
+    function setEditBarang(select) {
+        const opt = select.options[select.selectedIndex];
+        const form = document.getElementById('form-update-barang');
+        if (!opt.value) {
+            form.action = '';
+            return;
+        }
+        form.action = opt.value;
+        document.getElementById('edit-kode').value = opt.dataset.kode || '';
+        document.getElementById('edit-nama').value = opt.dataset.nama || '';
+        document.getElementById('edit-satuan').value = opt.dataset.satuan || '';
+        document.getElementById('edit-harga').value = opt.dataset.harga || 0;
+        document.getElementById('edit-stok').value = opt.dataset.stok || 0;
+        document.getElementById('edit-minimum').value = opt.dataset.minimum || 0;
+    }
+</script>
 </body>
 </html>
