@@ -6,4 +6,6 @@
     @include('landing.hero')
     @include('landing.statistik')
     @include('landing.caradaftar')
+    @include('landing.layanan')
+    @include('landing.jadwal')
 @endsection

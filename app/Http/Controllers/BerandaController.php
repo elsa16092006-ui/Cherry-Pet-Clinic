@@ -25,7 +25,7 @@ class BerandaController extends Controller
             ['nama' => 'Vaksinasi & Sterilisasi', 'deskripsi' => 'Vaksin lengkap dan sterilisasi yang aman untuk kucing dan anjing.', 'ikon' => 'syringe'],
             ['nama' => 'Operasi Bedah & Emergency Care', 'deskripsi' => 'Penanganan bedah dan kondisi darurat oleh dokter hewan.', 'ikon' => 'cross'],
             ['nama' => 'X-Ray', 'deskripsi' => 'Rontgen untuk melihat kondisi tulang dan organ dalam.', 'ikon' => 'scan-line'],
-            ['nama' => 'Dental Scaling', 'deskripsi' => 'Pembersihan karang gigi agar mulut hewan tetap sehat.', 'ikon' => 'tooth'], // Sudah diganti dari sparkles
+            ['nama' => 'Dental Scaling', 'deskripsi' => 'Pembersihan karang gigi agar mulut hewan tetap sehat.', 'ikon' => 'sparkles'],
             ['nama' => 'Obat Lengkap', 'deskripsi' => 'Obat dan vitamin hewan tersedia langsung di klinik.', 'ikon' => 'pill'],
             ['nama' => 'Laboratorium & Diagnostik', 'deskripsi' => 'Tes darah dan pemeriksaan penunjang untuk diagnosis yang tepat.', 'ikon' => 'flask-conical'],
             ['nama' => 'USG', 'deskripsi' => 'Pemeriksaan USG untuk kehamilan dan organ dalam.', 'ikon' => 'audio-waveform'],
