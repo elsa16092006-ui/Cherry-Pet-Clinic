@@ -8,6 +8,7 @@
 <body>
     <h1>Manajemen Stok Barang</h1>
 
+    @include('stok-kasir.partials.nav')
     @if (session('success'))
         <p>{{ session('success') }}</p>
     @endif
