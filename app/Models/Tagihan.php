@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Tagihan extends Model
 {
@@ -44,6 +45,18 @@ class Tagihan extends Model
     public function pembayaran(): HasMany
     {
         return $this->hasMany(Pembayaran::class, 'id_tagihan', 'id_tagihan');
+    }
+
+    public function pengirimanStruk(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            PengirimanStruk::class,
+            Pembayaran::class,
+            'id_tagihan',
+            'id_pembayaran',
+            'id_tagihan',
+            'id_pembayaran'
+        );
     }
 
     public function pemeriksaan(): BelongsTo

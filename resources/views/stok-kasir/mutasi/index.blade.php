@@ -41,7 +41,8 @@
         </select>
 
         <input type="number" name="jumlah" min="1" placeholder="Jumlah" value="{{ old('jumlah') }}" required>
-        <input type="text" name="keterangan" placeholder="Keterangan (opsional)" value="{{ old('keterangan') }}">
+        <input type="text" name="ref_tipe" placeholder="Tipe ref (opsional, misal: manual)" value="{{ old('ref_tipe') }}">
+        <input type="text" name="ref_id" placeholder="ID ref (opsional)" value="{{ old('ref_id') }}">
         <button type="submit">Simpan Mutasi</button>
     </form>
 
@@ -53,7 +54,8 @@
                 <th>Tipe</th>
                 <th>Jumlah</th>
                 <th>Saldo Sesudah</th>
-                <th>Keterangan</th>
+                <th>Referensi</th>
+                <th>Waktu</th>
             </tr>
         </thead>
         <tbody>
@@ -62,12 +64,18 @@
                     <td>{{ $mutasi->barang->nama_barang ?? '-' }}</td>
                     <td>{{ $mutasi->tipe }}</td>
                     <td>{{ $mutasi->jumlah }}</td>
-                    <td>{{ $mutasi->saldo_sesudah }}</td>
-                    <td>{{ $mutasi->keterangan ?? '-' }}</td>
+                    <td>{{ $mutasi->saldo_akhir }}</td>
+                    <td>
+                        {{ $mutasi->ref_tipe ?? '-' }}
+                        @if (!empty($mutasi->ref_id))
+                            (#{{ $mutasi->ref_id }})
+                        @endif
+                    </td>
+                    <td>{{ $mutasi->waktu ?? '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5">Belum ada riwayat mutasi stok.</td>
+                    <td colspan="6">Belum ada riwayat mutasi stok.</td>
                 </tr>
             @endforelse
         </tbody>

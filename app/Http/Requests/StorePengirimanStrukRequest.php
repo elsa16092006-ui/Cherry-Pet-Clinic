@@ -15,10 +15,11 @@ class StorePengirimanStrukRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_pembayaran' => ['required', 'integer', Rule::exists('pembayaran', 'id_pembayaran')],
-            'saluran' => ['required', 'string', 'max:20', Rule::in(['whatsapp', 'email', 'cetak'])],
-            'status_kirim' => ['required', 'string', 'max:30', Rule::in(['menunggu', 'terkirim', 'gagal'])],
-            'waktu_kirim' => ['required', 'date'],
+            'id_pembayaran' => ['nullable', 'integer', Rule::exists('pembayaran', 'id_pembayaran')],
+            'kanal' => ['required', 'string', 'max:20', Rule::in(['whatsapp', 'email', 'cetak'])],
+            'tujuan' => ['required', 'string', 'max:255'],
+            'status_kirim' => ['nullable', 'string', 'max:30', Rule::in(['menunggu', 'terkirim', 'gagal'])],
+            'waktu_kirim' => ['nullable', 'date'],
         ];
     }
 }

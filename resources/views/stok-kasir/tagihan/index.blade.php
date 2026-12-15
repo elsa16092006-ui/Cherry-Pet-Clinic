@@ -9,6 +9,7 @@
     <h1>Daftar Tagihan Kasir</h1>
 
     @include('stok-kasir.partials.nav')
+
     @if (session('success'))
         <p>{{ session('success') }}</p>
     @endif
@@ -24,8 +25,23 @@
     <h2>Buat Tagihan Baru</h2>
     <form action="{{ route('stok-kasir.tagihan.store') }}" method="POST">
         @csrf
-        <input type="text" name="kode_tagihan" placeholder="Kode tagihan" value="{{ old('kode_tagihan') }}" required>
-        <input type="number" name="id_kunjungan" min="1" placeholder="ID kunjungan" value="{{ old('id_kunjungan') }}" required>
+        <input type="text" name="kode_pembayaran" placeholder="Kode pembayaran (misal: INV-001)" value="{{ old('kode_pembayaran') }}" required>
+
+        <select name="id_pemeriksaan" required>
+            <option value="">-- Pilih Pemeriksaan --</option>
+            @foreach ($pemeriksaans as $pemeriksaan)
+                <option value="{{ $pemeriksaan->id_pemeriksaan }}" @selected(old('id_pemeriksaan') == $pemeriksaan->id_pemeriksaan)>
+                    #{{ $pemeriksaan->id_pemeriksaan }}
+                    @if (!empty($pemeriksaan->nama_hewan))
+                        - {{ $pemeriksaan->nama_hewan }}
+                    @endif
+                    @if (!empty($pemeriksaan->diagnosis))
+                        ({{ $pemeriksaan->diagnosis }})
+                    @endif
+                </option>
+            @endforeach
+        </select>
+
         <button type="submit">Buat Tagihan</button>
     </form>
 
@@ -43,7 +59,7 @@
         <tbody>
             @forelse ($tagihans as $tagihan)
                 <tr>
-                    <td>{{ $tagihan->kode_tagihan }}</td>
+                    <td>{{ $tagihan->kode_pembayaran }}</td>
                     <td>{{ number_format((float) $tagihan->total_tagihan, 0, ',', '.') }}</td>
                     <td>{{ number_format($service->hitungSisaTagihan($tagihan), 0, ',', '.') }}</td>
                     <td>{{ $tagihan->status_tagihan }}</td>

@@ -15,12 +15,11 @@ class StorePembayaranRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_tagihan' => ['required', 'integer', Rule::exists('tagihan', 'id_tagihan')],
             'id_staff' => ['nullable', 'integer', Rule::exists('staff', 'id_staff')],
-            'no_transaksi' => ['required', 'string', 'max:30', Rule::unique('pembayaran', 'no_transaksi')],
-            'metode' => ['required', 'string', 'max:30', Rule::in(['tunai', 'transfer', 'qris', 'debit', 'ewallet'])],
+            'no_transaksi' => ['nullable', 'string', 'max:30', Rule::unique('pembayaran', 'no_transaksi')],
+            'metode_bayar' => ['required', 'string', 'max:30', Rule::in(['tunai', 'transfer', 'qris', 'debit', 'ewallet'])],
             'nominal' => ['required', 'numeric', 'min:0.01'],
-            'waktu_bayar' => ['required', 'date'],
+            'waktu_bayar' => ['nullable', 'date'],
         ];
     }
 }

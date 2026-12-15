@@ -21,7 +21,8 @@ class MutasiStokController extends Controller
     {
         $mutasis = MutasiStok::query()
             ->with('barang')
-            ->latest()
+            ->latest('waktu')
+            ->latest('id_mutasi')
             ->get();
 
         $barangs = Barang::query()->orderBy('nama_barang')->get();
@@ -50,11 +51,12 @@ class MutasiStokController extends Controller
 
                 MutasiStok::create([
                     'id_barang' => $barang->id_barang,
-                    'id_staff' => $data['id_staff'] ?? null,
                     'tipe' => $data['tipe'],
                     'jumlah' => (int) $data['jumlah'],
-                    'saldo_sesudah' => $saldoSesudah,
-                    'keterangan' => $data['keterangan'] ?? null,
+                    'saldo_akhir' => $saldoSesudah,
+                    'ref_tipe' => $data['ref_tipe'] ?? 'manual',
+                    'ref_id' => isset($data['ref_id']) && $data['ref_id'] !== null ? (string) $data['ref_id'] : null,
+                    'waktu' => now(),
                 ]);
 
                 $barang->update([
