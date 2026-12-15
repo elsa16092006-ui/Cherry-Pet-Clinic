@@ -89,16 +89,41 @@ class TagihanController extends Controller
         return back()->with('success', 'Detail tindakan berhasil ditambahkan.');
     }
 
-    public function storeObat(StoreDetailObatRequest $request, Tagihan $tagihan): RedirectResponse
+   public function storeObat(StoreDetailObatRequest $request, Tagihan $tagihan): RedirectResponse
     {
+    try {
         DB::transaction(function () use ($request, $tagihan) {
             $data = $request->validated();
+            $jumlah = (int) $data['jumlah'];
+
+            $barang = Barang::query()
+                ->lockForUpdate()
+                ->findOrFail($data['id_barang']);
+
+            $saldoSesudah = $this->stokKasirService->hitungSaldoMutasi(
+                $barang,
+                'keluar',
+                $jumlah
+            );
 
             DetailObat::create([
                 'id_tagihan' => $tagihan->id_tagihan,
-                'id_barang' => $data['id_barang'],
-                'jumlah' => (int) $data['jumlah'],
+                'id_barang' => $barang->id_barang,
+                'jumlah' => $jumlah,
                 'harga_satuan' => (float) $data['harga_satuan'],
+            ]);
+
+            MutasiStok::create([
+                'id_barang' => $barang->id_barang,
+                'id_staff' => null,
+                'tipe' => 'keluar',
+                'jumlah' => $jumlah,
+                'saldo_sesudah' => $saldoSesudah,
+                'keterangan' => 'Pemakaian obat tagihan ' . $tagihan->kode_tagihan,
+            ]);
+
+            $barang->update([
+                'stok_saat_ini' => $saldoSesudah,
             ]);
 
             $tagihan->refresh();
@@ -106,7 +131,12 @@ class TagihanController extends Controller
                 'total_tagihan' => $this->stokKasirService->hitungTotalTagihan($tagihan),
             ]);
         });
+    } catch (\InvalidArgumentException $e) {
+        return back()
+            ->withInput()
+            ->withErrors(['jumlah' => $e->getMessage()]);
+    }
 
-        return back()->with('success', 'Detail obat berhasil ditambahkan.');
+    return back()->with('success', 'Detail obat berhasil ditambahkan dan stok diperbarui.');
     }
 }
