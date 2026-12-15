@@ -34,6 +34,11 @@ class StokKasirService
         return $stokAwal - $jumlah;
     }
 
+    public function isStokMenipis(Barang $barang): bool
+    {
+        return (int) $barang->stok_saat_ini <= (int) $barang->stok_minimum;
+    }
+
     public function hitungTotalTagihan(Tagihan $tagihan): float
     {
         $tagihan->loadMissing(['detailTindakan', 'detailObat']);
@@ -47,6 +52,21 @@ class StokKasirService
         });
 
         return round((float) ($totalTindakan + $totalObat), 2);
+    }
+
+    public function hitungSisaTagihan(Tagihan $tagihan): float
+    {
+        if ($tagihan->status_tagihan === StokKasirStatus::TAGIHAN_DIBATALKAN) {
+            return 0.0;
+        }
+
+        $tagihan->loadMissing('pembayaran');
+
+        $totalTagihan = round((float) $tagihan->total_tagihan, 2);
+        $totalBayar = round((float) $tagihan->pembayaran->sum('nominal'), 2);
+        $sisa = round($totalTagihan - $totalBayar, 2);
+
+        return max(0.0, $sisa);
     }
 
     public function tentukanStatusTagihan(Tagihan $tagihan): string
