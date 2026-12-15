@@ -10,6 +10,7 @@ use App\Models\DetailObat;
 use App\Models\DetailTindakan;
 use App\Models\Tagihan;
 use App\Services\StokKasirService;
+use App\Support\StokKasirStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -35,7 +36,7 @@ class TagihanController extends Controller
 
     public function show(Tagihan $tagihan): View
     {
-        $tagihan->load(['detailTindakan', 'detailObat.barang', 'pembayaran']);
+        $tagihan->load(['detailTindakan', 'detailObat.barang', 'pembayaran', 'pengirimanStruk']);
         $barangs = Barang::query()->orderBy('nama_barang')->get();
 
         return view('stok-kasir.tagihan.show', [
@@ -52,6 +53,19 @@ class TagihanController extends Controller
         return redirect()
             ->route('stok-kasir.tagihan.show', $tagihan)
             ->with('success', 'Tagihan berhasil dibuat.');
+    }
+
+    public function cancel(Tagihan $tagihan): RedirectResponse
+    {
+        if ($tagihan->status_tagihan === StokKasirStatus::TAGIHAN_LUNAS) {
+            return back()->withErrors(['tagihan' => 'Tagihan yang sudah lunas tidak bisa dibatalkan.']);
+        }
+
+        $tagihan->update([
+            'status_tagihan' => StokKasirStatus::TAGIHAN_DIBATALKAN,
+        ]);
+
+        return back()->with('success', 'Tagihan berhasil dibatalkan.');
     }
 
     public function storeTindakan(StoreDetailTindakanRequest $request, Tagihan $tagihan): RedirectResponse
