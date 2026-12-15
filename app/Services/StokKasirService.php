@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Barang;
 use App\Models\Tagihan;
+use App\Support\StokKasirStatus;
 use InvalidArgumentException;
 
 class StokKasirService
@@ -17,9 +18,9 @@ class StokKasirService
         $stokAwal = (int) $barang->stok_saat_ini;
 
         return match ($tipe) {
-            'masuk' => $stokAwal + $jumlah,
-            'keluar' => $this->kurangiStok($stokAwal, $jumlah),
-            'penyesuaian' => $jumlah,
+            StokKasirStatus::MUTASI_MASUK => $stokAwal + $jumlah,
+            StokKasirStatus::MUTASI_KELUAR => $this->kurangiStok($stokAwal, $jumlah),
+            StokKasirStatus::MUTASI_PENYESUAIAN => $jumlah,
             default => throw new InvalidArgumentException('Tipe mutasi stok tidak valid.'),
         };
     }
@@ -46,5 +47,27 @@ class StokKasirService
         });
 
         return round((float) ($totalTindakan + $totalObat), 2);
+    }
+
+    public function tentukanStatusTagihan(Tagihan $tagihan): string
+    {
+        if ($tagihan->status_tagihan === StokKasirStatus::TAGIHAN_DIBATALKAN) {
+            return StokKasirStatus::TAGIHAN_DIBATALKAN;
+        }
+
+        $tagihan->loadMissing('pembayaran');
+
+        $totalBayar = round((float) $tagihan->pembayaran->sum('nominal'), 2);
+        $totalTagihan = round((float) $tagihan->total_tagihan, 2);
+
+        if ($totalBayar <= 0) {
+            return StokKasirStatus::TAGIHAN_BELUM_LUNAS;
+        }
+
+        if ($totalBayar >= $totalTagihan) {
+            return StokKasirStatus::TAGIHAN_LUNAS;
+        }
+
+        return StokKasirStatus::TAGIHAN_SEBAGIAN;
     }
 }
