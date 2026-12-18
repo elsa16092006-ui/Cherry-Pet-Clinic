@@ -2,11 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('judul', 'Cherry Pet Clinic Karang Kobar')</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
@@ -55,23 +57,26 @@
         .tombol svg { width: 18px; height: 18px; }
 
         /* ===== Judul seksi & grid ===== */
-.judul-seksi { text-align: center; margin-bottom: 40px; }
-.judul-seksi h2 { font-size: 34px; font-weight: 700; margin: 14px 0 8px; }
-.judul-seksi p { color: var(--abu); }
-.lencana--kecil { font-size: 11px; padding: 5px 16px; border: 0; letter-spacing: .5px; }
-.grid { display: grid; gap: 20px; }
-.grid--4 { grid-template-columns: repeat(4, 1fr); }
-.grid--3 { grid-template-columns: repeat(3, 1fr); }
-.grid--5 { grid-template-columns: repeat(5, 1fr); }
+        .judul-seksi { text-align: center; margin-bottom: 40px; }
+        .judul-seksi h2 { font-size: 34px; font-weight: 700; margin: 14px 0 8px; }
+        .judul-seksi p { color: var(--abu); }
+        .lencana--kecil { font-size: 11px; padding: 5px 16px; border: 0; letter-spacing: .5px; }
+        .grid { display: grid; gap: 20px; }
+        .grid--4 { grid-template-columns: repeat(4, 1fr); }
+        .grid--3 { grid-template-columns: repeat(3, 1fr); }
+        .grid--5 { grid-template-columns: repeat(5, 1fr); }
     </style>
 
     @stack('styles')
 </head>
 <body>
+
     @include('partials.navbar')
+
     <main>
         @yield('isi')
     </main>
+
     @include('partials.footer')
 
     <script>
