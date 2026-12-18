@@ -10,4 +10,5 @@
     @include('landing.jadwal')
     @include('landing.kontrolulang')
     @include('landing.kontak')
+    @include('landing.testimoni')
 @endsection

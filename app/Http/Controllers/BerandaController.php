@@ -40,9 +40,9 @@ class BerandaController extends Controller
         ]);
 
         $testimoni = $this->objek([
-            ['nama' => 'Nama Pemilik', 'hewan' => 'Pemilik kucing', 'isi' => 'Dokternya sabar dan menjelaskan kondisi hewan saya dengan jelas, jadi saya tidak bingung.'],
-            ['nama' => 'Nama Pemilik', 'hewan' => 'Pemilik anjing', 'isi' => 'Daftar online mudah, nomor antrean langsung muncul, jadi tidak perlu menunggu lama.'],
-            ['nama' => 'Nama Pemilik', 'hewan' => 'Pemilik kucing', 'isi' => 'Pengingat jadwal kontrol lewat WhatsApp sangat membantu, saya jadi tidak lupa.'],
+            ['nama' => 'Abigail', 'hewan' => 'Pemilik kucing', 'isi' => 'Dokternya sabar dan menjelaskan kondisi hewan saya dengan jelas, jadi saya tidak bingung.'],
+            ['nama' => 'Jake', 'hewan' => 'Pemilik anjing', 'isi' => 'Daftar online mudah, nomor antrean langsung muncul, jadi tidak perlu menunggu lama.'],
+            ['nama' => 'Caca', 'hewan' => 'Pemilik kucing', 'isi' => 'Pelayanannya bagus dan dokternya ramah.'],
         ]);
 
         return view('beranda', compact('klinik', 'layanan', 'dokter', 'testimoni'));
