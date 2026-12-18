@@ -12,7 +12,7 @@
                     <img src="{{ asset($dok->foto) }}" alt="{{ $dok->nama }}">
                     <div class="kartu-dokter__isi">
                         <h3>{{ $dok->nama }}</h3>
-                        <span class="badge-jabatan">Dokter Hewan</span>
+                        <span class="badge-jabatan">{{ $dok->spesialisasi }}</span>
                         <ul>
                             <li>
                                 <i data-lucide="calendar"></i>
