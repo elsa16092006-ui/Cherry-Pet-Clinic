@@ -10,7 +10,7 @@
         </button>
 
         <nav class="navbar__menu" id="menu">
-            <a href="#beranda" class="aktif">BERANDA</a>
+            <a href="#beranda">BERANDA</a>
             <a href="#layanan">LAYANAN</a>
             <a href="#jadwal-dokter">JADWAL DOKTER</a>
             <a href="#kontak">KONTAK</a>
@@ -139,6 +139,7 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+
         const toggle = document.getElementById('navToggle');
         const menu = document.getElementById('menu');
         if (toggle && menu) {
@@ -146,5 +147,38 @@
                 menu.classList.toggle('aktif');
             });
         }
+
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.navbar__menu a[href^="#"]');
+
+        let isClickScrolling = false;
+        let clickTimeout = null;
+
+        const observer = new IntersectionObserver((entries) => {
+            if (isClickScrolling) return;
+
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.id;
+                    navLinks.forEach(link => {
+                        link.classList.toggle('aktif', link.getAttribute('href') === '#' + id);
+                    });
+                }
+            });
+        }, { rootMargin: '-50% 0px -50% 0px' });
+
+        sections.forEach(sec => observer.observe(sec));
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function () {
+                navLinks.forEach(l => l.classList.remove('aktif'));
+                this.classList.add('aktif');
+                isClickScrolling = true;
+                clearTimeout(clickTimeout);
+                clickTimeout = setTimeout(() => {
+                    isClickScrolling = false;
+                }, 800);
+            });
+        });
     });
 </script>
