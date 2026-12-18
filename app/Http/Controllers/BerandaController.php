@@ -16,7 +16,7 @@ class BerandaController extends Controller
             'email' => 'cherrypetclinickarangkobar@gmail.com',
             'alamat' => 'Jl. Karang Kobar, Glempang, Bancarkembar, Kec. Purwokerto Utara, Kabupaten Banyumas, Jawa Tengah 53115',
             'whatsapp' => '6281234567891',
-            'peta_embed' => '',
+            'peta_embed' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3956.4713356667903!2d109.23517167476184!3d-7.412971092597424!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e655f65c1676241%3A0x5f96ef00cf519d77!2sCherry%20Pet%20Clinic%20Karang%20Kobar!5e0!3m2!1sen!2sid!4v1797604406558!5m2!1sen!2sid',
         ];
 
         $layanan = $this->objek([

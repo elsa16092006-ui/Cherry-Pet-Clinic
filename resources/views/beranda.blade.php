@@ -9,4 +9,5 @@
     @include('landing.layanan')
     @include('landing.jadwal')
     @include('landing.kontrolulang')
+    @include('landing.kontak')
 @endsection
