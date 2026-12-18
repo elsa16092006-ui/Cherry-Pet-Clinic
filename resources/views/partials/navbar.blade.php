@@ -49,7 +49,6 @@
         width: 40px;
         height: 40px;
         border-radius: 50%;
-        background: #fff;
         padding: 3px;
     }
     .navbar__menu {

@@ -9,7 +9,7 @@
             <span class="lencana">{{ $klinik->tagline }}</span>
             <h1>One Stop Pet Care,<br><span class="merah">One Stop Pet Service.</span></h1>
             <p class="hero__deskripsi">
-                Layanan dokter hewan yang terpercaya, berjangkau, dan penuh kasih sayang untuk hewan kesayangan Anda. Daftar online dari rumah, tanpa perlu membuat akun.
+                Layanan dokter hewan yang terpercaya, terjangkau, dan penuh kasih sayang untuk hewan kesayangan Anda. Daftar online dari rumah, tanpa perlu membuat akun.
             </p>
             <div class="hero__aksi">
                 <a href="{{ $urlDaftar }}" class="tombol">

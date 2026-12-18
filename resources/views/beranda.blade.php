@@ -8,4 +8,5 @@
     @include('landing.caradaftar')
     @include('landing.layanan')
     @include('landing.jadwal')
+    @include('landing.kontrolulang')
 @endsection
