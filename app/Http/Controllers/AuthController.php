@@ -72,19 +72,43 @@ class AuthController extends Controller
             'email.email' => 'Format email tidak valid.',
         ]);
 
-        session(['reset_email' => $request->email]);
+        // Generate kode OTP random 5 digit
+        $otp = str_pad(random_int(0, 99999), 5, '0', STR_PAD_LEFT);
 
+        session([
+            'reset_email' => $request->email,
+            'otp_code'    => $otp,
+            'otp_expiry'  => time() + 300, // berlaku 5 menit
+            'otp_verified' => false,
+        ]);
+
+        return redirect()->route('verifikasi.otp');
+    }
+
+    public function kirimUlangOtp()
+    {
+        // Bikin kode BARU + reset masa berlaku
+        $otp = str_pad(random_int(0, 99999), 5, '0', STR_PAD_LEFT);
+        session([
+            'otp_code'     => $otp,
+            'otp_expiry'   => time() + 300,
+            'otp_verified' => false,
+        ]);
         return redirect()->route('verifikasi.otp');
     }
 
     public function tampilkanVerifikasi(){ return view('auth.verifikasiotp'); }
     public function prosesVerifikasiOtp(Request $request)
     {
+        if (time() > session('otp_expiry', 0)) {
+            return back()->withErrors([
+                'otp' => 'Kode sudah kedaluwarsa. Silakan kirim ulang.',
+            ]);
+        }
+
         $otpInput = implode('', $request->input('otp', []));
 
-        $kodeSimulasi = '48213';
-
-        if ($otpInput === $kodeSimulasi) {
+        if ($otpInput === session('otp_code')) {
             session(['otp_verified' => true]);
             return redirect()->route('reset.sandi');
         }
@@ -97,12 +121,31 @@ class AuthController extends Controller
     public function tampilkanReset()    { return view('auth.resetsandi'); }
     public function prosesResetSandi(Request $request)
     {
+        if (!session('otp_verified')) {
+            return redirect()->route('lupa.sandi')->withErrors([
+                'email' => 'Anda belum menyelesaikan verifikasi.',
+            ]);
+        }
+
         $request->validate([
             'password' => 'required|min:8|confirmed',
         ], [
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Kata sandi dan ulangi tidak cocok.',
         ]);
+
+        $staff = Staff::where('email', session('reset_email'))->first();
+
+        if (!$staff) {
+            return back()->withErrors([
+                'password' => 'Akun tidak ditemukan.',
+            ]);
+        }
+
+        $staff->password_hash = Hash::make($request->password);
+        $staff->save();
+        
+        session()->forget(['reset_email', 'otp_code', 'otp_expiry', 'otp_verified']);
 
         return redirect()->route('sukses');
     }

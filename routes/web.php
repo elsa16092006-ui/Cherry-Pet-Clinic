@@ -16,9 +16,10 @@ Route::get('/lupa-sandi',       [AuthController::class, 'tampilkanLupaSandi'])->
 Route::post('/lupa-sandi',      [AuthController::class, 'prosesLupaSandi'])->name('lupa.sandi.proses');
 Route::get('/verifikasi-otp',   [AuthController::class, 'tampilkanVerifikasi'])->name('verifikasi.otp');
 Route::post('/verifikasi-otp',  [AuthController::class, 'prosesVerifikasiOtp'])->name('verifikasi.otp.proses');
+Route::post('/verifikasi-otp/kirim-ulang', [AuthController::class, 'kirimUlangOtp'])->name('verifikasi.otp.kirim-ulang');
 Route::get('/reset-sandi',      [AuthController::class, 'tampilkanReset'])->name('reset.sandi');
 Route::post('/reset-sandi',     [AuthController::class, 'prosesResetSandi'])->name('reset.sandi.proses');
-Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->name('auth.sukses');
+Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->name('sukses');
 
 // ===== Halaman admin (proteksi middleware auth) =====
 Route::get('/dashboard', [AuthController::class, 'dashboard'])
