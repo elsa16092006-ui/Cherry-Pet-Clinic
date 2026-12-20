@@ -110,6 +110,22 @@
         .password-toggle svg { width: 20px; height: 20px; }
         .tersembunyi { display: none; }
 
+        .input-wrapper { position: relative; }
+
+        .input-icon-left {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8292A1;
+            pointer-events: none;
+            display: flex;
+        }
+        .input-icon-left svg { width: 18px; height: 18px; }
+
+        .form-input.has-left  { padding-left: 42px; }
+        .form-input.has-right { padding-right: 42px; }
+
         .lupa-sandi { text-align: right; margin: 10px 0 20px; }
         .lupa-sandi a {
             color: #B35463;
@@ -150,6 +166,7 @@
             .auth-card { padding: 30px 25px; }
             .auth-judul { font-size: 24px; }
         }
+        .tersembunyi { display: none !important; }
     </style>
 
     @stack('styles')

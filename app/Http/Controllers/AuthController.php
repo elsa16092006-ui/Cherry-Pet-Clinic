@@ -10,7 +10,7 @@ use App\Models\Staff;
 class AuthController extends Controller
 {
     public function tampilkanLogin()    { return view('auth.login'); }
-     public function prosesLogin(Request $request)
+    public function prosesLogin(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
@@ -27,6 +27,7 @@ class AuthController extends Controller
             'email' => 'Email atau password salah.',
         ])->withInput();
     }
+
     public function tampilkanDaftar()   { return view('auth.daftar'); }
     public function prosesDaftar(Request $request)
     {
@@ -60,6 +61,7 @@ class AuthController extends Controller
         // 4. Arahkan ke Dashboard
         return redirect()->route('dashboard');
     }
+
     public function tampilkanLupaSandi(){ return view('auth.lupasandi'); }
     public function prosesLupaSandi(Request $request)
     {
@@ -74,6 +76,7 @@ class AuthController extends Controller
 
         return redirect()->route('verifikasi.otp');
     }
+
     public function tampilkanVerifikasi(){ return view('auth.verifikasiotp'); }
     public function prosesVerifikasiOtp(Request $request)
     {
@@ -90,7 +93,20 @@ class AuthController extends Controller
             'otp' => 'Kode OTP salah. Silakan coba lagi.',
         ]);
     }
+
     public function tampilkanReset()    { return view('auth.resetsandi'); }
+    public function prosesResetSandi(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|min:8|confirmed',
+        ], [
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Kata sandi dan ulangi tidak cocok.',
+        ]);
+
+        return redirect()->route('sukses');
+    }
+
     public function tampilkanSukses()   { return view('auth.sukses'); }
     public function dashboard()         { return view('admin.dashboard'); }
 }
