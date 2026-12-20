@@ -22,6 +22,7 @@ Route::post('/reset-sandi',     [AuthController::class, 'prosesResetSandi'])->na
 Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->name('sukses');
 
 // ===== Halaman admin (proteksi middleware auth) =====
-Route::get('/dashboard', [AuthController::class, 'dashboard'])
-    ->name('dashboard')
-    ->middleware('auth');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
