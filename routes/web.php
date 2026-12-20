@@ -2,8 +2,20 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\AuthController;
 
+// ===== Route Beranda =====
 Route::get('/', [BerandaController::class, 'index'])->name('home');
 
-// Route login (nanti diisi di Milestone 3)
-Route::view('/login', 'auth.login')->name('login');
+// ===== Halaman auth (GET) =====
+Route::get('/login',            [AuthController::class, 'tampilkanLogin'])->name('login');
+Route::get('/daftar',           [AuthController::class, 'tampilkanDaftar'])->name('daftar');
+Route::get('/lupa-sandi',       [AuthController::class, 'tampilkanLupaSandi'])->name('lupa.sandi');
+Route::get('/verifikasi-otp',   [AuthController::class, 'tampilkanVerifikasi'])->name('verifikasi.otp');
+Route::get('/reset-sandi',      [AuthController::class, 'tampilkanReset'])->name('reset.sandi');
+Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->name('auth.sukses');
+
+// ===== Halaman admin (proteksi middleware auth) =====
+Route::get('/dashboard', [AuthController::class, 'dashboard'])
+    ->name('dashboard')
+    ->middleware('auth');
