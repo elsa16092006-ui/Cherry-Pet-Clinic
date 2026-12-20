@@ -10,12 +10,24 @@ use App\Models\Staff;
 class AuthController extends Controller
 {
     public function tampilkanLogin()    { return view('auth.login'); }
+     public function prosesLogin(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if (Auth::attempt($request->only('email', 'password'))) {
+            $request->session()->regenerate();
+            
+            return redirect()->intended(route('dashboard'));
+        }
+
+        return back()->withErrors([
+            'email' => 'Email atau password salah.',
+        ])->withInput();
+    }
     public function tampilkanDaftar()   { return view('auth.daftar'); }
-    public function tampilkanLupaSandi(){ return view('auth.lupasandi'); }
-    public function tampilkanVerifikasi(){ return view('auth.verifikasiotp'); }
-    public function tampilkanReset()    { return view('auth.resetsandi'); }
-    public function tampilkanSukses()   { return view('auth.sukses'); }
-     
     public function prosesDaftar(Request $request)
     {
         // 1. Validasi input
@@ -48,25 +60,37 @@ class AuthController extends Controller
         // 4. Arahkan ke Dashboard
         return redirect()->route('dashboard');
     }
-
-    public function dashboard()         { return view('admin.dashboard'); }
-
-    
-    public function prosesLogin(Request $request)
+    public function tampilkanLupaSandi(){ return view('auth.lupasandi'); }
+    public function prosesLupaSandi(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
         ]);
 
-        if (Auth::attempt($request->only('email', 'password'))) {
-            $request->session()->regenerate();
-            
-            return redirect()->intended(route('dashboard'));
+        session(['reset_email' => $request->email]);
+
+        return redirect()->route('verifikasi.otp');
+    }
+    public function tampilkanVerifikasi(){ return view('auth.verifikasiotp'); }
+    public function prosesVerifikasiOtp(Request $request)
+    {
+        $otpInput = implode('', $request->input('otp', []));
+
+        $kodeSimulasi = '48213';
+
+        if ($otpInput === $kodeSimulasi) {
+            session(['otp_verified' => true]);
+            return redirect()->route('reset.sandi');
         }
 
         return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->withInput();
+            'otp' => 'Kode OTP salah. Silakan coba lagi.',
+        ]);
     }
+    public function tampilkanReset()    { return view('auth.resetsandi'); }
+    public function tampilkanSukses()   { return view('auth.sukses'); }
+    public function dashboard()         { return view('admin.dashboard'); }
 }
