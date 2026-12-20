@@ -8,8 +8,13 @@
     <p class="auth-subjudul">Isi informasi Anda di bawah ini</p>
 
     <p class="auth-info">Gunakan akun admin klinik.</p>
+    @if ($errors->any())
+    <div style="background: #f8d7da; color: #721c24; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
+        {{ $errors->first('email') }}
+    </div>
+@endif
 
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login.proses') }}">
         @csrf
 
         <div class="form-grup">

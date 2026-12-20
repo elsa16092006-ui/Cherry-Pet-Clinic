@@ -50,4 +50,23 @@ class AuthController extends Controller
     }
 
     public function dashboard()         { return view('admin.dashboard'); }
+
+    
+    public function prosesLogin(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if (Auth::attempt($request->only('email', 'password'))) {
+            $request->session()->regenerate();
+            
+            return redirect()->intended(route('dashboard'));
+        }
+
+        return back()->withErrors([
+            'email' => 'Email atau password salah.',
+        ])->withInput();
+    }
 }

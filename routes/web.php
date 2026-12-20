@@ -9,6 +9,7 @@ Route::get('/', [BerandaController::class, 'index'])->name('home');
 
 // ===== Halaman auth (GET) =====
 Route::get('/login',            [AuthController::class, 'tampilkanLogin'])->name('login');
+Route::post('/login',           [AuthController::class, 'prosesLogin'])->name('login.proses');
 Route::get('/daftar',           [AuthController::class, 'tampilkanDaftar'])->name('daftar');
 Route::post('/daftar',          [AuthController::class, 'prosesDaftar'])->name('daftar.proses'); 
 Route::get('/lupa-sandi',       [AuthController::class, 'tampilkanLupaSandi'])->name('lupa.sandi');
