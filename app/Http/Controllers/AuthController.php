@@ -144,12 +144,16 @@ class AuthController extends Controller
 
         $staff->password_hash = Hash::make($request->password);
         $staff->save();
-        
+
         session()->forget(['reset_email', 'otp_code', 'otp_expiry', 'otp_verified']);
 
         return redirect()->route('sukses');
     }
 
     public function tampilkanSukses()   { return view('auth.sukses'); }
-    public function dashboard()         { return view('admin.dashboard'); }
+    public function dashboard()
+    {
+        \Carbon\Carbon::setLocale('id');
+        return view('admin.dashboard');
+    }
 }
