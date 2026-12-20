@@ -7,7 +7,7 @@
     <h1 class="auth-judul">Daftar Akun Baru</h1>
     <p class="auth-subjudul">Isi informasi Anda di bawah ini</p>
 
-    <form method="POST" action="{{ route('daftar') }}">
+    <form method="POST" action="{{ route('daftar.proses') }}">
         @csrf
 
         <div class="form-grup">

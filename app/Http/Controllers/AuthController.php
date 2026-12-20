@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\Staff;
 
 class AuthController extends Controller
 {
@@ -12,5 +15,39 @@ class AuthController extends Controller
     public function tampilkanVerifikasi(){ return view('auth.verifikasiotp'); }
     public function tampilkanReset()    { return view('auth.resetsandi'); }
     public function tampilkanSukses()   { return view('auth.sukses'); }
+     
+    public function prosesDaftar(Request $request)
+    {
+        // 1. Validasi input
+        $validasi = $request->validate([
+            'nama_klinik' => 'required|string|max:255',
+            'nama_staff' => 'required|string|max:255',
+            'email' => 'required|email|unique:staff,email',
+            'no_hp' => 'required|string|max:20',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        // 2. Simpan ke database
+        $staff = Staff::create([
+            'nama_klinik' => $validasi['nama_klinik'],
+            'nama_staff' => $validasi['nama_staff'],
+            'email' => $validasi['email'],
+            'no_hp' => $validasi['no_hp'],
+            'password_hash' => Hash::make($validasi['password']),
+            'role' => 'admin',
+            'email_terverifikasi' => true,
+        ]);
+
+        // 3. Auto-login
+        Auth::login($staff);
+
+        // 4. Arahkan ke Dashboard
+        return redirect()->route('dashboard');
+    }
+
     public function dashboard()         { return view('admin.dashboard'); }
 }
