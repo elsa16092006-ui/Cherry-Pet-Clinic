@@ -10,12 +10,13 @@
         body { font-family: 'Poppins', sans-serif; background: #F6F7F9; color: #2F3B52; }
         .admin-wrapper { display: flex; min-height: 100vh; }
 
+        /* ===== SIDEBAR ===== */
         .sidebar {
             width: 260px; background: #A64B59; color: #fff;
             display: flex; flex-direction: column; padding: 24px 0; flex-shrink: 0;
         }
         .sidebar-profil { display: flex; align-items: center; gap: 12px; padding: 0 24px 20px; border-bottom: 1px solid rgba(255,255,255,.2); }
-        .sidebar-avatar { width: 44px; height: 44px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #A64B59; }
+        .sidebar-avatar { width: 44px; height: 44px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #A64B59; flex-shrink: 0; }
         .sidebar-profil .role { font-size: 12px; opacity: .85; }
         .sidebar-profil .nama { font-size: 14px; font-weight: 600; }
         .sidebar-menu { list-style: none; padding: 16px 12px; flex: 1; }
@@ -26,18 +27,50 @@
             transition: background .2s;
         }
         .sidebar-menu a:hover { background: rgba(255,255,255,.12); }
-        .sidebar-menu a.aktif { background: #fff; color: #A64B59; }
+        .sidebar-menu a.aktif { background: #fff; color: #A64B59; font-weight: 600; }
         .sidebar-menu svg { width: 20px; height: 20px; flex-shrink: 0; }
         .sidebar-keluar { padding: 16px 24px; border-top: 1px solid rgba(255,255,255,.2); }
-        .sidebar-keluar a { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 500; transition: opacity .2s; }
-        .sidebar-keluar a:hover { opacity: .85; }
-        .sidebar-keluar svg { width: 20px; height: 20px; }
+        .btn-keluar {
+            background: none; border: none; color: #fff; font-size: 14px; font-weight: 500;
+            cursor: pointer; display: flex; align-items: center; gap: 12px;
+            font-family: 'Poppins', sans-serif; padding: 0; transition: opacity .2s;
+        }
+        .btn-keluar:hover { opacity: .85; }
+        .btn-keluar svg { width: 20px; height: 20px; }
 
-        .main { flex: 1; display: flex; flex-direction: column; }
-        .topbar { background: #fff; padding: 18px 32px; border-bottom: 1px solid #CBD6EA; }
-        .topbar h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #2F3B52; }  /* ← warna judul */
+        /* ===== MAIN ===== */
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar { background: #fff; padding: 18px 32px; border-bottom: 1px solid #CBD6EA; flex-shrink: 0; }
+        .topbar h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #2F3B52; }
         .topbar p { font-size: 13px; color: #667388; margin-top: 2px; }
-        .content { padding: 28px 32px; }
+        .content { padding: 28px 32px; flex: 1; }
+
+        /* ===== MODAL LOGOUT ===== */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+            z-index: 999; align-items: center; justify-content: center;
+        }
+        .modal-overlay.aktif { display: flex; }
+        .modal-box {
+            background: #fff; border-radius: 14px; padding: 28px 32px;
+            width: 100%; max-width: 420px; box-shadow: 0 10px 40px rgba(0,0,0,.2);
+        }
+        .modal-box h3 { font-size: 18px; font-weight: 700; color: #2F3B52; margin-bottom: 10px; }
+        .modal-box p { font-size: 14px; color: #667388; margin-bottom: 24px; line-height: 1.5; }
+        .modal-aksi { display: flex; gap: 12px; }
+        .modal-aksi button, .modal-aksi form { flex: 1; }
+        .modal-aksi button, .modal-aksi form button {
+            width: 100%; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+            cursor: pointer; font-family: 'Poppins', sans-serif; transition: all .2s;
+        }
+        .btn-batal {
+            background: #fff; border: 1px solid #A64B59; color: #A64B59;
+        }
+        .btn-batal:hover { background: #FAEEF0; }
+        .btn-logout {
+            background: #A64B59; border: 1px solid #A64B59; color: #fff;
+        }
+        .btn-logout:hover { background: #9E2A3B; }
     </style>
 </head>
 <body>
@@ -70,13 +103,10 @@
                     Kontrol Ulang</a></li>
             </ul>
             <div class="sidebar-keluar">
-                <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
-                    @csrf
-                    <button type="submit" style="background: none; border: none; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 12px; font-family: 'Poppins', sans-serif; padding: 0; transition: opacity .2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-                        Keluar
-                    </button>
-                </form>
+                <button type="button" class="btn-keluar" onclick="bukaModalLogout()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                    Keluar
+                </button>
             </div>
         </aside>
 
@@ -90,6 +120,36 @@
             </main>
         </div>
     </div>
+
+    <!-- ===== Modal Konfirmasi Logout ===== -->
+    <div class="modal-overlay" id="modal-logout">
+        <div class="modal-box">
+            <h3>Keluar dari akun?</h3>
+            <p>Anda akan keluar dari Panel Admin Cherry Pet Clinic. Perubahan yang belum disimpan akan hilang.</p>
+            <div class="modal-aksi">
+                <button type="button" class="btn-batal" onclick="tutupModalLogout()">Batal</button>
+                <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                    @csrf
+                    <button type="submit" class="btn-logout">Keluar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function bukaModalLogout() {
+            document.getElementById('modal-logout').classList.add('aktif');
+        }
+        function tutupModalLogout() {
+            document.getElementById('modal-logout').classList.remove('aktif');
+        }
+        document.getElementById('modal-logout').addEventListener('click', function(e) {
+            if (e.target === this) tutupModalLogout();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') tutupModalLogout();
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>
