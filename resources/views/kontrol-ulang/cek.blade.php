@@ -1,32 +1,95 @@
 @extends('layouts.pet-owner')
-@section('title', 'Cek Jadwal Kontrol')
+
+@section('title', 'Hasil Cek Jadwal Kontrol')
 
 @section('content')
-<div style="background: var(--primary); border-radius: 24px; padding: 60px; display: flex; gap: 60px; align-items: center; color: white; max-width: 1000px; margin: 0 auto;">
-    <div style="flex: 1;">
-        <span style="background: white; color: var(--primary); padding: 6px 16px; border-radius: 20px; font-weight: 600; font-size: 12px; text-transform: uppercase;">Kontrol Ulang</span>
-        <h1 style="font-size: 36px; margin: 20px 0; line-height: 1.3;">Sudah periksa? Cek jadwal kontrol tanpa login.</h1>
-        <ul style="list-style: none; padding: 0; font-size: 15px; opacity: 0.9;">
-            <li style="margin-bottom: 12px;"><i class="fa-solid fa-check"></i> Masukkan kode reservasi dan nomor HP</li>
-            <li style="margin-bottom: 12px;"><i class="fa-solid fa-check"></i> Lihat tanggal, jam, dan dokter kontrol</li>
-            <li><i class="fa-solid fa-check"></i> Konfirmasi hadir atau ajukan jadwal ulang</li>
-        </ul>
+<div class="cek-wrapper">
+
+    <!-- Banner Verifikasi -->
+    <div class="cek-banner">
+        <div class="cek-banner-icon">
+            <i data-lucide="check"></i>
+        </div>
+        <div class="cek-banner-text">
+            <strong>Verifikasi berhasil, Abigail.</strong>
+            <span>Kode reservasi RES-20261030-006 · Pasien: Mochi (Kucing Persia)</span>
+        </div>
     </div>
-    
-    <div style="background: white; padding: 30px; border-radius: 16px; width: 320px; color: var(--text-main);">
-        <h2 style="margin-top: 0; font-size: 20px;">Cek jadwal kontrol</h2>
-        <form action="/kontrol-ulang/verifikasi" method="POST">
-            @csrf
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px;">Kode Reservasi</label>
-                <input type="text" name="kode_reservasi" placeholder="RES-20261030-006" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-family: 'Poppins';">
-            </div>
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px;">Nomor HP</label>
-                <input type="text" name="nomor_hp" placeholder="08xx-xxxx-xxxx" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-family: 'Poppins';">
-            </div>
-            <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 14px;">Cek Jadwal Kontrol</button>
-        </form>
+
+    <!-- Card Maroon Besar + Status -->
+    <div class="cek-header-card">
+        <div class="cek-header-left">
+            <span class="cek-label">JADWAL KONTROL MOCHI</span>
+            <h1>Senin, 9 November 2026<br>pukul 10.30 WIB</h1>
+            <p>Bersama drh. Endah · Cherry Pet Clinic Karang Kobar</p>
+        </div>
+        <div class="cek-status-card">
+            <span class="cek-status-label">STATUS</span>
+            <h2>Terjadwal</h2>
+            <p>Jadwal ditetapkan klinik</p>
+        </div>
     </div>
+
+    <!-- 2 Kolom: Detail + Info -->
+    <div class="cek-body">
+        
+        <!-- Kolom Kiri: Detail Jadwal -->
+        <div class="cek-detail">
+            <h3>DETAIL JADWAL</h3>
+            <table class="cek-table">
+                <tr>
+                    <td>Pasien</td>
+                    <td><strong>Mochi (Kucing Persia)</strong></td>
+                </tr>
+                <tr>
+                    <td>Tanggal</td>
+                    <td><strong>Senin, 9 November 2026</strong></td>
+                </tr>
+                <tr>
+                    <td>Jam</td>
+                    <td><strong>10.30 WIB</strong></td>
+                </tr>
+                <tr>
+                    <td>Dokter</td>
+                    <td><strong>drh. Endah</strong></td>
+                </tr>
+                <tr>
+                    <td>Tujuan</td>
+                    <td><strong>Evaluasi pascabedah dan lepas jahitan</strong></td>
+                </tr>
+                <tr>
+                    <td>Kode reservasi</td>
+                    <td><strong>RES-20261030-006</strong></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Kolom Kanan: Informasi Kunjungan -->
+        <div class="cek-info">
+            <h3>INFORMASI KUNJUNGAN</h3>
+            
+            <div class="cek-info-box cek-info-box--warning">
+                <div class="cek-info-icon">
+                    <i data-lucide="info"></i>
+                </div>
+                <div>
+                    <strong>Datang 15 menit lebih awal</strong>
+                    <p>Bawa kode RES-20261030-006 dan tunjukkan ke petugas.</p>
+                </div>
+            </div>
+
+            <div class="cek-info-box cek-info-box--gray">
+                <strong>Pengingat dari klinik</strong>
+                <p>Petugas akan menghubungi lewat WhatsApp sebelum jadwal kontrol.</p>
+            </div>
+
+            <button class="btn-wa">
+                <i data-lucide="message-circle"></i>
+                Hubungi Klinik via WhatsApp
+            </button>
+        </div>
+
+    </div>
+
 </div>
 @endsection

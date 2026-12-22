@@ -1,65 +1,97 @@
 @extends('layouts.pet-owner')
-@section('title', 'Hasil Cek Jadwal')
+
+@section('title', 'Hasil Jadwal Kontrol')
 
 @section('content')
-<div style="max-width: 900px; margin: 0 auto;">
-    <div style="background: #c6f6d5; color: #22543d; padding: 12px 20px; border-radius: 8px; margin-bottom: 30px; font-weight: 600; display: flex; align-items: center; gap: 10px;">
-        <i class="fa-solid fa-circle-check"></i> Verifikasi berhasil, ditemukan
-    </div>
+<div class="cek-wrapper">
 
-    <div style="background: var(--primary); color: white; padding: 40px; border-radius: 16px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
-        <div>
-            <div style="font-size: 12px; opacity: 0.8; margin-bottom: 10px; text-transform: uppercase;">Jadwal Kontrol Mochi</div>
-            <h1 style="margin: 0; font-size: 28px;">Senin, 9 November 2026</h1>
-            <h2 style="margin: 10px 0 0; font-size: 22px; font-weight: 500;">pukul 10.30 WIB</h2>
-            <p style="margin: 15px 0 0; opacity: 0.9; font-size: 14px;">Bersama drh. Endah · Cherry Pet Clinic Karang Kobar</p>
+    <!-- Banner Verifikasi -->
+    <div class="cek-banner">
+        <div class="cek-banner-icon">
+            <i data-lucide="check"></i>
         </div>
-        <div style="background: #a8c5e2; color: #1a365d; padding: 15px 25px; border-radius: 12px; text-align: center;">
-            <div style="font-size: 11px; margin-bottom: 5px; text-transform: uppercase;">Status</div>
-            <div style="font-size: 18px; font-weight: 700;">Terjadwal</div>
+        <div class="cek-banner-text">
+            <strong>Verifikasi berhasil, Abigail.</strong>
+            <span>Kode reservasi RES-20261030-006 · Pasien: Mochi (Kucing Persia)</span>
         </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-        <div style="background: white; padding: 30px; border-radius: 12px; border: 1px solid var(--border-color);">
-            <h3 style="margin-top: 0; color: var(--text-muted); font-size: 13px; text-transform: uppercase; margin-bottom: 20px;">Detail Jadwal</h3>
+    <!-- Card Maroon Header -->
+    <div class="cek-header-card">
+        <div class="cek-header-left">
+            <span class="cek-label">JADWAL KONTROL MOCHI</span>
+            <h1>Senin, 9 November 2026<br>pukul 10.30 WIB</h1>
+            <p>Bersama drh. Endah · Cherry Pet Clinic Karang Kobar</p>
+        </div>
+        <div class="cek-status-card">
+            <span class="cek-status-label">STATUS</span>
+            <h2>Terjadwal</h2>
+            <p>Jadwal ditetapkan klinik</p>
+        </div>
+    </div>
+
+    <!-- 2 Kolom: Detail + Info -->
+    <div class="cek-body">
+        
+        <!-- Kolom Kiri: Detail Jadwal -->
+        <div class="cek-detail">
+            <h3>DETAIL JADWAL</h3>
+            <table class="cek-table">
+                <tr>
+                    <td>Pasien</td>
+                    <td><strong>Mochi (Kucing Persia)</strong></td>
+                </tr>
+                <tr>
+                    <td>Tanggal</td>
+                    <td><strong>Senin, 9 November 2026</strong></td>
+                </tr>
+                <tr>
+                    <td>Jam</td>
+                    <td><strong>10.30 WIB</strong></td>
+                </tr>
+                <tr>
+                    <td>Dokter</td>
+                    <td><strong>drh. Endah</strong></td>
+                </tr>
+                <tr>
+                    <td>Tujuan</td>
+                    <td><strong>Evaluasi pascabedah dan lepas jahitan</strong></td>
+                </tr>
+                <tr>
+                    <td>Kode reservasi</td>
+                    <td><strong>RES-20261030-006</strong></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Kolom Kanan: Informasi Kunjungan -->
+        <div class="cek-info">
+            <h3>INFORMASI KUNJUNGAN</h3>
             
-            <div style="margin-bottom: 15px; display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted); font-size: 14px;">Pasien</span>
-                <span style="font-weight: 600;">Mochi (Kucing Persia)</span>
-            </div>
-            <div style="margin-bottom: 15px; display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted); font-size: 14px;">Tanggal</span>
-                <span style="font-weight: 600;">Senin, 9 November 2026</span>
-            </div>
-            <div style="margin-bottom: 15px; display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted); font-size: 14px;">Jam</span>
-                <span style="font-weight: 600;">10.30 WIB</span>
-            </div>
-            <div style="margin-bottom: 15px; display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted); font-size: 14px;">Dokter</span>
-                <span style="font-weight: 600;">drh. Endah</span>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted); font-size: 14px;">Kode reservasi</span>
-                <span style="font-weight: 600; font-family: monospace;">RES-20261109-001</span>
-            </div>
-        </div>
-
-        <div>
-            <div style="background: #fff5f5; border: 1px solid #fed7d7; padding: 20px; border-radius: 12px; margin-bottom: 20px; display: flex; gap: 15px;">
-                <i class="fa-solid fa-circle-info" style="color: #c53030; font-size: 20px;"></i>
+            <div class="cek-info-box cek-info-box--warning">
+                <div class="cek-info-icon">
+                    <i data-lucide="info"></i>
+                </div>
                 <div>
-                    <div style="font-weight: 600; color: #c53030; margin-bottom: 5px;">Datang 15 menit lebih awal</div>
-                    <div style="font-size: 13px; color: var(--text-muted);">Bawa kode RES-20261109-001 dan kartu identitas hewan peliharaan.</div>
+                    <strong>Datang 15 menit lebih awal</strong>
+                    <p>Bawa kode RES-20261030-006 dan tunjukkan ke petugas.</p>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 15px;">
-                <button class="btn-primary" style="flex: 1; padding: 15px;"><i class="fa-solid fa-check"></i> Saya akan hadir</button>
-                <button class="btn-outline" style="flex: 1; padding: 15px;">Ajukan Jadwal Ulang</button>
+            <div class="cek-info-box cek-info-box--gray">
+                <strong>Pengingat dari klinik</strong>
+                <p>Petugas akan menghubungi lewat WhatsApp sebelum jadwal kontrol.</p>
             </div>
+
+            <button class="btn-wa">
+                <i data-lucide="message-circle"></i>
+                Hubungi Klinik via WhatsApp
+            </button>
         </div>
+
     </div>
+
 </div>
+
+<script>lucide.createIcons();</script>
 @endsection

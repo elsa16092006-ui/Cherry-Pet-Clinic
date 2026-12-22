@@ -4,30 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin - Cherry Pet Clinic')</title>
-    
-    <!-- Font Poppins, CSS Lokal, & Font Awesome -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/cherry.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="admin-wrapper">
-        <!-- Sidebar -->
         <aside class="sidebar">
-            <div class="sidebar-brand">
-                <i class="fa-solid fa-paw"></i> Cherry Pet Clinic
+            <!-- Info User yang Login (Sesuai Design Figma) -->
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="user-info">
+                    <span class="user-role">Staff / Admin</span>
+                    <span class="user-name">Admin Karang kobar</span>
+                </div>
             </div>
-            <nav class="sidebar-menu">
-                <a href="#"><i class="fa-solid fa-table-cells-large"></i> Beranda</a>
-                <a href="#"><i class="fa-solid fa-file-lines"></i> Pendaftaran</a>
-                <a href="#"><i class="fa-solid fa-credit-card"></i> Pembayaran</a>
-                <a href="#"><i class="fa-solid fa-circle-plus"></i> Stok Obat & Alat</a>
-                <a href="#" class="active"><i class="fa-solid fa-calendar-days"></i> Kontrol Ulang</a>
-            </nav>
-            <a href="#" class="sidebar-logout"><i class="fa-solid fa-right-from-bracket"></i> Keluar</a>
-        </aside>
 
-        <!-- Main Content -->
+            <!-- Garis Pemisah -->
+            <div class="sidebar-divider"></div>
+
+            <!-- Menu -->
+            <nav class="sidebar-menu">
+                <a href="#"><i data-lucide="layout-dashboard"></i> Beranda</a>
+                <a href="#"><i data-lucide="file-text"></i> Pendaftaran</a>
+                <a href="#"><i data-lucide="credit-card"></i> Pembayaran</a>
+                <a href="#"><i data-lucide="circle-plus"></i> Stok Obat & Alkes</a>
+                <a href="#" class="active"><i data-lucide="calendar-days"></i> Kontrol Ulang</a>
+            </nav>
+            <a href="#" class="sidebar-logout"><i data-lucide="log-out"></i> Keluar</a>
+        </aside>
         <main class="main-content">
             <header class="top-header">
                 <h1>CHERRY PET CLINIC KARANG KOBAR</h1>
@@ -38,5 +45,6 @@
             </div>
         </main>
     </div>
+    <script>lucide.createIcons();</script>
 </body>
 </html>
