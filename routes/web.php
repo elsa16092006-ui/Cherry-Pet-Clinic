@@ -32,6 +32,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // ===== Modul 2: Pemilik, Hewan, Pendaftaran, Antrian =====
+Route::get('beranda-klinik', [PendaftaranController::class, 'index'])->name('modul2.beranda');
+
 Route::resource('pemilik', PemilikController::class);
 Route::resource('hewan', HewanController::class);
 
@@ -42,3 +44,4 @@ Route::resource('pendaftaran', PendaftaranController::class);
 
 Route::patch('antrian/{antrian}/status', [AntrianController::class, 'updateStatus'])->name('antrian.updateStatus');
 Route::resource('antrian', AntrianController::class)->only(['index', 'destroy']);
+

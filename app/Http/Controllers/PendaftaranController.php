@@ -6,28 +6,36 @@ use App\Models\Antrian;
 use App\Models\Dokter;
 use App\Models\Hewan;
 use App\Models\Layanan;
+use App\Models\Pemilik;
 use App\Models\Pendaftaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class PendaftaranController extends Controller
 {
-    // --- BAGIAN WEB VIEW (CRUD & ALUR VERIFIKASI) ---
-
     public function index(Request $request)
     {
-        $tab = $request->query('tab', 'semua');
+        $tab = $request->query('tab', 'perlu_diterima');
         $search = $request->query('search');
 
         $query = Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])
             ->orderBy('id_pendaftaran', 'desc');
 
-        if ($tab === 'perlu_diterima') {
-            $query->where('status', 'Menunggu Verifikasi');
-        } elseif ($tab === 'antrean') {
-            $query->where('status', 'Diterima');
-        } elseif ($tab === 'selesai') {
-            $query->whereIn('status', ['Selesai', 'Ditolak']);
+        if ($tab === 'selesai') {
+            $query->where(function ($qs) {
+                $qs->whereIn('status', ['Selesai', 'Ditolak'])
+                   ->orWhereHas('antrian', function ($qa) {
+                       $qa->where('status_antrean', 'Selesai');
+                   });
+            });
+        } elseif (in_array($tab, ['antrean', 'diterima'], true)) {
+            $query->where('status', 'Diterima')
+                  ->whereHas('antrian', function ($qa) {
+                      $qa->where('status_antrean', '!=', 'Selesai');
+                  });
+        } else {
+            $query->where('sumber', 'online')
+                  ->where('status', 'Menunggu Verifikasi');
         }
 
         if ($search) {
@@ -52,61 +60,69 @@ class PendaftaranController extends Controller
         $hewan = Hewan::with('pemilik')->orderBy('nama_hewan', 'asc')->get();
         $dokter = Dokter::orderBy('nama_dokter', 'asc')->get();
         $layanan = Layanan::orderBy('nama_layanan', 'asc')->get();
+        $nomorBerikutnya = $this->generateNomorAntrean(date('Y-m-d'));
 
-        return view('pendaftaran.create', compact('hewan', 'dokter', 'layanan'));
+        return view('pendaftaran.create', compact('hewan', 'dokter', 'layanan', 'nomorBerikutnya'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_hewan'      => 'required|exists:hewan,id_hewan',
+            'nama_pemilik'  => 'required|string|max:100',
+            'no_hp'         => 'required|string|max:20',
+            'alamat'        => 'nullable|string|max:255',
+            'nama_hewan'    => 'required|string|max:100',
+            'jenis_hewan'   => 'required|string|max:50',
+            'ras'           => 'nullable|string|max:50',
+            'jenis_kelamin' => 'required|in:Jantan,Betina',
             'id_dokter'     => 'required|exists:dokter,id_dokter',
             'id_layanan'    => 'required|exists:layanan,id_layanan',
             'tgl_kunjungan' => 'required|date',
             'jam_kunjungan' => 'required',
             'keluhan'       => 'nullable|string|max:500',
-            'sumber'        => 'required|in:online,langsung',
-        ], [
-            'id_hewan.required'      => 'Pasien hewan wajib dipilih.',
-            'id_dokter.required'     => 'Dokter tujuan wajib dipilih.',
-            'id_layanan.required'    => 'Jenis layanan wajib dipilih.',
-            'tgl_kunjungan.required' => 'Tanggal kunjungan wajib diisi.',
-            'jam_kunjungan.required' => 'Jam kunjungan wajib diisi.',
-            'sumber.required'        => 'Sumber pendaftaran wajib dipilih.',
         ]);
 
-        $kodeReservasi = 'RSV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
-        $isLangsung = $validated['sumber'] === 'langsung';
+        $pemilik = Pemilik::firstOrCreate(
+            ['no_hp' => $validated['no_hp']],
+            [
+                'nama_pemilik' => $validated['nama_pemilik'],
+                'alamat'       => $validated['alamat'] ?? '-',
+            ]
+        );
+
+        $hewan = Hewan::firstOrCreate(
+            ['id_pemilik' => $pemilik->id_pemilik, 'nama_hewan' => $validated['nama_hewan']],
+            [
+                'no_rekam_medis' => 'RM-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+                'jenis'          => $validated['jenis_hewan'],
+                'ras'            => $validated['ras'] ?? '-',
+                'jenis_kelamin'  => $validated['jenis_kelamin'],
+            ]
+        );
 
         $pendaftaran = Pendaftaran::create([
-            'id_hewan'       => $validated['id_hewan'],
+            'id_hewan'       => $hewan->id_hewan,
             'id_dokter'      => $validated['id_dokter'],
             'id_layanan'     => $validated['id_layanan'],
-            'id_staff'       => $isLangsung ? 1 : null,
-            'kode_reservasi' => $kodeReservasi,
+            'id_staff'       => 1,
+            'kode_reservasi' => 'RSV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
             'tgl_kunjungan'  => $validated['tgl_kunjungan'],
             'jam_kunjungan'  => $validated['jam_kunjungan'],
             'keluhan'        => $validated['keluhan'],
-            'sumber'         => $validated['sumber'],
-            'status'         => $isLangsung ? 'Diterima' : 'Menunggu Verifikasi',
+            'sumber'         => 'langsung',
+            'status'         => 'Diterima',
         ]);
 
-        // Jika pasien daftar langsung (walk-in), otomatis buat nomor antrean
-        if ($isLangsung) {
-            $nomorAntrean = $this->generateNomorAntrean($validated['tgl_kunjungan']);
-            Antrian::create([
-                'id_pendaftaran'   => $pendaftaran->id_pendaftaran,
-                'nomor_antrean'    => $nomorAntrean,
-                'status_antrean'   => 'Menunggu',
-                'estimasi_layanan' => $validated['jam_kunjungan'],
-            ]);
+        $nomorAntrean = $this->generateNomorAntrean($validated['tgl_kunjungan']);
+        Antrian::create([
+            'id_pendaftaran'   => $pendaftaran->id_pendaftaran,
+            'nomor_antrean'    => $nomorAntrean,
+            'status_antrean'   => 'Menunggu',
+            'estimasi_layanan' => $validated['jam_kunjungan'],
+        ]);
 
-            return redirect()->route('pendaftaran.index')
-                             ->with('success', "Pasien langsung terdaftar dengan Nomor Antrean {$nomorAntrean}!");
-        }
-
-        return redirect()->route('pendaftaran.index')
-                         ->with('success', "Pendaftaran online ({$kodeReservasi}) berhasil masuk dan menunggu verifikasi.");
+        return redirect()->route('pendaftaran.index', ['tab' => 'diterima'])
+                         ->with('success', "Pasien langsung terdaftar dengan Nomor Antrean {$nomorAntrean}!");
     }
 
     public function periksa(Pendaftaran $pendaftaran)
@@ -139,27 +155,22 @@ class PendaftaranController extends Controller
             'alasan_tolak'  => null,
         ]);
 
-        $antrian = Antrian::where('id_pendaftaran', $pendaftaran->id_pendaftaran)->first();
-        if (!$antrian) {
-            $nomorAntrean = $this->generateNomorAntrean($validated['tgl_kunjungan']);
-            $antrian = Antrian::create([
-                'id_pendaftaran'   => $pendaftaran->id_pendaftaran,
-                'nomor_antrean'    => $nomorAntrean,
+        $antrian = Antrian::firstOrCreate(
+            ['id_pendaftaran' => $pendaftaran->id_pendaftaran],
+            [
+                'nomor_antrean'    => $this->generateNomorAntrean($validated['tgl_kunjungan']),
                 'status_antrean'   => 'Menunggu',
                 'estimasi_layanan' => $validated['jam_kunjungan'],
-            ]);
-        }
+            ]
+        );
 
-        return redirect()->route('pendaftaran.index')
-                         ->with('success', "Pendaftaran diterima! Nomor Antrean: {$antrian->nomor_antrean}");
+        return back()->with('nomor_antrean', $antrian->nomor_antrean);
     }
 
     public function tolak(Request $request, Pendaftaran $pendaftaran)
     {
         $validated = $request->validate([
             'alasan_tolak' => 'required|string|max:255',
-        ], [
-            'alasan_tolak.required' => 'Alasan penolakan wajib dipilih atau diisi.',
         ]);
 
         $pendaftaran->update([
@@ -168,7 +179,7 @@ class PendaftaranController extends Controller
             'alasan_tolak' => $validated['alasan_tolak'],
         ]);
 
-        return redirect()->route('pendaftaran.index')
+        return redirect()->route('pendaftaran.index', ['tab' => 'selesai'])
                          ->with('success', 'Pendaftaran telah ditolak dan dipindahkan ke tab Selesai.');
     }
 
@@ -216,15 +227,12 @@ class PendaftaranController extends Controller
         return 'A-' . str_pad($jumlahHariIni + 1, 3, '0', STR_PAD_LEFT);
     }
 
-    // --- BAGIAN REST API (GET ONLY) ---
-
     public function apiIndex()
     {
-        $data = Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])->get();
         return response()->json([
             'status'  => 'success',
             'message' => 'Daftar seluruh pendaftaran',
-            'data'    => $data
+            'data'    => Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])->get(),
         ], 200);
     }
 
@@ -235,14 +243,14 @@ class PendaftaranController extends Controller
         if (!$data) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Data pendaftaran tidak ditemukan'
+                'message' => 'Data pendaftaran tidak ditemukan',
             ], 404);
         }
 
         return response()->json([
             'status'  => 'success',
             'message' => 'Detail pendaftaran',
-            'data'    => $data
+            'data'    => $data,
         ], 200);
     }
 }
