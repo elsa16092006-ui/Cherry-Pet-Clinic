@@ -22,15 +22,15 @@ class BerandaController extends Controller
         ];
 
         $testimoni = collect([
-            ['nama'=>'Nama Pemilik','hewan'=>'Pemilik kucing','isi'=>'Dokternya sabar dan menjelaskan kondisi hewan saya dengan jelas, jadi saya tidak bingung.'],
-            ['nama'=>'Nama Pemilik','hewan'=>'Pemilik anjing','isi'=>'Daftar online mudah, nomor antrean langsung muncul, jadi tidak perlu menunggu lama.'],
-            ['nama'=>'Nama Pemilik','hewan'=>'Pemilik kucing','isi'=>'Pengingat jadwal kontrol lewat WhatsApp sangat membantu, saya jadi tidak lupa.'],
+            ['nama'=>'Luna','hewan'=>'Pemilik kucing','isi'=>'Dokternya sabar dan menjelaskan kondisi hewan saya dengan jelas, jadi saya tidak bingung.'],
+            ['nama'=>'Zoe','hewan'=>'Pemilik anjing','isi'=>'Daftar online mudah, nomor antrean langsung muncul, jadi tidak perlu menunggu lama.'],
+            ['nama'=>'Zia','hewan'=>'Pemilik kucing','isi'=>'Pelayanannya bagus dan dokternya ramah.'],
         ])->map(fn($t) => (object) $t);
 
         $layanan = Layanan::all()->map(fn($l) => (object) [
             'nama'      => $l->nama_layanan,
             'deskripsi' => $l->deskripsi,
-            'ikon'      => $this->ikonLayanan($l->nama_layanan),
+            'tarif'     => $l->tarif, 
         ]);
 
         $dokter = Dokter::with('jadwal')->get()->map(function ($d) {
@@ -49,22 +49,6 @@ class BerandaController extends Controller
         });
 
         return view('beranda', compact('klinik', 'layanan', 'dokter', 'testimoni'));
-    }
-
-    private function ikonLayanan(string $nama): string
-    {
-        $map = [
-            'Konsultasi & Pemeriksaan Rutin' => 'stethoscope',
-            'Rawat Inap & ICU'               => 'bed',
-            'Vaksinasi & Sterilisasi'        => 'syringe',
-            'Operasi Bedah & Emergency Care' => 'cross',
-            'X-Ray'                          => 'scan',
-            'Dental Scaling'                 => 'sparkles',
-            'Obat Lengkap'                   => 'pill',
-            'Laboratorium & Diagnostik'      => 'flask-conical',
-            'USG'                            => 'audio-waveform',
-        ];
-        return $map[$nama] ?? 'circle';
     }
 
     private function formatJam(string $time): string
