@@ -6,6 +6,8 @@ use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PengirimanStrukController;
 use App\Http\Controllers\TagihanController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\AuthController;
 
 Route::prefix('stok-kasir')->name('stok-kasir.')->group(function () {
     Route::resource('barang', BarangController::class)->except(['create', 'show', 'edit']);
@@ -20,4 +22,27 @@ Route::prefix('stok-kasir')->name('stok-kasir.')->group(function () {
 
     Route::post('tagihan/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('tagihan.pembayaran.store');
     Route::post('tagihan/{tagihan}/struk', [PengirimanStrukController::class, 'store'])->name('tagihan.struk.store');
+});
+
+// ===== Route Beranda =====
+Route::get('/', [BerandaController::class, 'index'])->name('home');
+
+// ===== Halaman auth (GET) =====
+Route::get('/login',            [AuthController::class, 'tampilkanLogin'])->name('login');
+Route::post('/login',           [AuthController::class, 'prosesLogin'])->name('login.proses');
+Route::get('/daftar',           [AuthController::class, 'tampilkanDaftar'])->name('daftar');
+Route::post('/daftar',          [AuthController::class, 'prosesDaftar'])->name('daftar.proses'); 
+Route::get('/lupa-sandi',       [AuthController::class, 'tampilkanLupaSandi'])->name('lupa.sandi');
+Route::post('/lupa-sandi',      [AuthController::class, 'prosesLupaSandi'])->name('lupa.sandi.proses');
+Route::get('/verifikasi-otp',   [AuthController::class, 'tampilkanVerifikasi'])->name('verifikasi.otp');
+Route::post('/verifikasi-otp',  [AuthController::class, 'prosesVerifikasiOtp'])->name('verifikasi.otp.proses');
+Route::post('/verifikasi-otp/kirim-ulang', [AuthController::class, 'kirimUlangOtp'])->name('verifikasi.otp.kirim-ulang');
+Route::get('/reset-sandi',      [AuthController::class, 'tampilkanReset'])->name('reset.sandi');
+Route::post('/reset-sandi',     [AuthController::class, 'prosesResetSandi'])->name('reset.sandi.proses');
+Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->name('sukses');
+
+// ===== Halaman admin (proteksi middleware auth) =====
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
