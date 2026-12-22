@@ -44,4 +44,7 @@ Route::resource('pendaftaran', PendaftaranController::class);
 
 Route::patch('antrian/{antrian}/status', [AntrianController::class, 'updateStatus'])->name('antrian.updateStatus');
 Route::resource('antrian', AntrianController::class)->only(['index', 'destroy']);
+Route::patch('/antrian/{antrian}/lanjutkan', [AntrianController::class, 'lanjutkan'])
+    ->name('antrian.lanjutkan');
+
 

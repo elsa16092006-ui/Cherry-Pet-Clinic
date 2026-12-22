@@ -71,4 +71,22 @@ class AntrianController extends Controller
             'data'    => $data
         ], 200);
     }
+    public function lanjutkan(Antrian $antrian)
+{
+    $status = strtolower(trim((string) $antrian->status_antrean));
+
+    if ($status === 'menunggu') {
+        $antrian->update(['status_antrean' => 'Sedang diperiksa']);
+        return back()->with('success', "Antrean {$antrian->nomor_antrean} sedang diperiksa.");
+    }
+
+    if (in_array($status, ['sedang diperiksa', 'sedang_diperiksa', 'diperiksa'], true)) {
+        $antrian->update(['status_antrean' => 'Selesai']);
+        $antrian->pendaftaran?->update(['status' => 'Selesai']);
+        return back()->with('success', "Antrean {$antrian->nomor_antrean} telah selesai.");
+    }
+
+    return back();
+}
+
 }
