@@ -50,4 +50,16 @@ class LayananController extends Controller
             'message' => '"' . $layanan->nama_layanan . '" telah diperbarui.',
         ]);
     }
+
+    public function destroy($id)
+    {
+        $layanan = Layanan::findOrFail($id);
+        $nama = $layanan->nama_layanan;
+        $layanan->delete();
+
+        return redirect()->route('admin.layanan.index')->with('notifikasi', [
+            'title'   => 'Layanan berhasil dihapus',
+            'message' => '"' . $nama . '" telah dihapus.',
+        ]);
+    }
 }

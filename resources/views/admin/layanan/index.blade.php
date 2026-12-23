@@ -44,7 +44,8 @@
                                     onclick='bukaModalEdit({{ $l->id_layanan }}, @json($l->nama_layanan), @json($l->deskripsi), {{ $l->harga }})'>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                                 </button>
-                                <button type="button" class="btn-ikon btn-hapus" title="Hapus">
+                                <button type="button" class="btn-ikon btn-hapus" title="Hapus"
+                                    onclick='bukaModalHapus({{ $l->id_layanan }}, @json($l->nama_layanan))'>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                                 </button>
                             </div>
@@ -108,6 +109,11 @@
         .btn-batal:hover { background: #F6F7F9; }
         .btn-simpan { background: #A64B59; border: none; color: #fff; }
         .btn-simpan:hover { background: #9E2A3B; }
+
+        .modal-hapus-ikon {
+            width:64px; height:64px; border-radius:50%; background:#FAEEF0; color:#9E2A3B;
+            display:grid; place-items:center; margin:0 auto;
+        }
     </style>
 
     {{-- Form Tambah Layanan --}}
@@ -188,6 +194,27 @@
         </div>
     </div>
 
+    {{-- Form Hapus Layanan --}}
+    <div class="modal-form-overlay" id="modal-hapus">
+        <div class="modal-form-box" style="max-width:420px; text-align:center;">
+            <div class="modal-hapus-ikon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </div>
+            <h3 style="font-size:18px; font-weight:700; color:#2F3B52; margin:16px 0 8px;">Hapus layanan ini?</h3>
+            <p style="font-size:14px; color:#667388; margin-bottom:24px; line-height:1.5;">
+                "<span id="nama-layanan-hapus"></span>" akan dihapus dari daftar dan tidak ditampilkan lagi di website klinik.
+            </p>
+            <form method="POST" id="form-hapus" action="">
+                @csrf
+                @method('DELETE')
+                <div class="modal-form-aksi" style="justify-content:center;">
+                    <button type="button" class="btn-batal" onclick="tutupModalHapus()">Batal</button>
+                    <button type="submit" class="btn-simpan" style="background:#9E2A3B;">Ya, Hapus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @include('partials.notifikasi')
 
 <script>
@@ -225,7 +252,19 @@
     });
 
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') { tutupModalTambah(); tutupModalEdit(); }
+        if (e.key === 'Escape') { tutupModalTambah(); tutupModalEdit(); tutupModalHapus(); }
+    });
+
+    function bukaModalHapus(id, nama) {
+        document.getElementById('form-hapus').action = '/admin/layanan/' + id;
+        document.getElementById('nama-layanan-hapus').textContent = nama;
+        document.getElementById('modal-hapus').classList.add('aktif');
+    }
+    function tutupModalHapus() {
+        document.getElementById('modal-hapus').classList.remove('aktif');
+    }
+    document.getElementById('modal-hapus').addEventListener('click', function(e) {
+        if (e.target === this) tutupModalHapus();
     });
 
     @if($errors->any())
