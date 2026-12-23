@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LayananController;
 
 // ===== Route Beranda =====
 Route::get('/', [BerandaController::class, 'index'])->name('home');
@@ -25,4 +26,13 @@ Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->nam
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+// ===== CRUD LAYANAN =====
+ Route::prefix('admin/layanan')->name('admin.layanan.')->group(function () {
+    Route::get('/', [LayananController::class, 'index'])->name('index');
+    Route::post('/', [LayananController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [LayananController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [LayananController::class, 'update'])->name('update');
+    Route::delete('/{id}', [LayananController::class, 'destroy'])->name('destroy');
 });

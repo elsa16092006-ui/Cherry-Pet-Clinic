@@ -71,9 +71,16 @@
             background: #A64B59; border: 1px solid #A64B59; color: #fff;
         }
         .btn-logout:hover { background: #9E2A3B; }
+
+        .sidebar-section-label { padding: 16px 28px 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; opacity: .7; }
+        .sidebar-menu--kelola { padding-top: 0; }
+
     </style>
 </head>
 <body>
+
+    @include('partials.notifikasi')
+
     <div class="admin-wrapper">
         <aside class="sidebar">
             <div class="sidebar-profil">
@@ -86,7 +93,7 @@
                 </div>
             </div>
             <ul class="sidebar-menu">
-                <li><a href="{{ route('dashboard') }}" class="aktif">
+                <li><a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'aktif' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
                     Beranda</a></li>
                 <li><a href="{{ url('/pendaftaran') }}" class="{{ request()->is('pendaftaran*') ? 'aktif' : '' }}">
@@ -102,6 +109,15 @@
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                     Kontrol Ulang</a></li>
             </ul>
+
+            {{-- Section Kelola Website --}}
+            <div class="sidebar-section-label">Kelola Website</div>
+            <ul class="sidebar-menu sidebar-menu--kelola">
+                <li><a href="{{ route('admin.layanan.index') }}" class="{{ request()->routeIs('admin.layanan.*') ? 'aktif' : '' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+                    Layanan</a></li>
+            </ul>
+
             <div class="sidebar-keluar">
                 <button type="button" class="btn-keluar" onclick="bukaModalLogout()">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
