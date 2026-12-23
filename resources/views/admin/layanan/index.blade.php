@@ -87,7 +87,110 @@
         .btn-edit:hover { background: #456E9C; color: #fff; }
         .btn-hapus { background: #FAEEF0; color: #9E2A3B; }
         .btn-hapus:hover { background: #9E2A3B; color: #fff; }
+        
+        /* ===== Form Tambah Layanan ===== */
+        .modal-form-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+            z-index: 999; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-form-overlay.aktif { display: flex; }
+        .modal-form-box {
+            background: #fff; border-radius: 14px; padding: 28px 32px;
+            width: 100%; max-width: 480px; box-shadow: 0 10px 40px rgba(0,0,0,.2);
+        }
+        .modal-form-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .modal-form-head h3 { font-size: 18px; font-weight: 700; color: #2F3B52; }
+        .modal-form-head p { font-size: 13px; color: #667388; margin-top: 2px; }
+        .modal-form-close { background: none; border: none; color: #667388; cursor: pointer; padding: 4px; display: grid; place-items: center; }
+        .modal-form-close:hover { color: #2F3B52; }
+        .form-grup { margin-bottom: 18px; }
+        .form-grup label { display: block; font-size: 13px; font-weight: 600; color: #2F3B52; margin-bottom: 6px; }
+        .form-input {
+            width: 100%; padding: 12px 14px; border: 1px solid #CBD6EA; border-radius: 10px;
+            font-size: 14px; font-family: 'Poppins', sans-serif; color: #2F3B52; background: #fff;
+            transition: border-color .2s;
+        }
+        .form-input:focus { outline: none; border-color: #A64B59; }
+        .form-textarea { resize: vertical; min-height: 80px; }
+        .form-hint { font-size: 12px; color: #667388; margin-top: 6px; }
+        .form-error { font-size: 12px; color: #9E2A3B; margin-top: 6px; }
+        .modal-form-aksi { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+        .modal-form-aksi button {
+            padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 600;
+            cursor: pointer; font-family: 'Poppins', sans-serif; transition: all .2s;
+        }
+        .btn-batal { background: #fff; border: 1px solid #CBD6EA; color: #2F3B52; }
+        .btn-batal:hover { background: #F6F7F9; }
+        .btn-simpan { background: #A64B59; border: none; color: #fff; }
+        .btn-simpan:hover { background: #9E2A3B; }
     </style>
 
+    {{-- Tambah Layanan --}}
+    <div class="modal-form-overlay" id="modal-tambah">
+        <div class="modal-form-box">
+            <div class="modal-form-head">
+                <div>
+                    <h3>Tambah Layanan</h3>
+                    <p>Layanan baru akan tampil di website klinik.</p>
+                </div>
+                <button type="button" class="modal-form-close" onclick="tutupModalTambah()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+                </button>
+            </div>
+            <form method="POST" action="{{ route('admin.layanan.store') }}">
+                @csrf
+                <div class="form-grup">
+                    <label for="nama_layanan">Nama Layanan</label>
+                    <input type="text" name="nama_layanan" id="nama_layanan" class="form-input" placeholder="Contoh: Grooming" value="{{ old('nama_layanan') }}">
+                    @error('nama_layanan')<div class="form-error">{{ $message }}</div>@enderror
+                </div>
+                <div class="form-grup">
+                    <label for="deskripsi">Deskripsi</label>
+                    <textarea name="deskripsi" id="deskripsi" class="form-input form-textarea" rows="3" placeholder="Tulis penjelasan singkat tentang layanan">{{ old('deskripsi') }}</textarea>
+                    @error('deskripsi')<div class="form-error">{{ $message }}</div>@enderror
+                </div>
+                <div class="form-grup">
+                    <label for="harga">Harga (Rp)</label>
+                    <input type="number" name="harga" id="harga" class="form-input" placeholder="Contoh: 75000" value="{{ old('harga') }}">
+                    <p class="form-hint">Hanya untuk staff/admin, tidak ditampilkan di website.</p>
+                    @error('harga')<div class="form-error">{{ $message }}</div>@enderror
+                </div>
+                <div class="modal-form-aksi">
+                    <button type="button" class="btn-batal" onclick="tutupModalTambah()">Batal</button>
+                    <button type="submit" class="btn-simpan">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @include('partials.notifikasi')
+
+    <script>
+        function bukaModalTambah() {
+            document.getElementById('modal-tambah').classList.add('aktif');
+        }
+        function tutupModalTambah() {
+        var modal = document.getElementById('modal-tambah');
+        modal.classList.remove('aktif');
+        
+        modal.querySelectorAll('input, textarea').forEach(function(el) {
+            if (el.type === 'hidden') return;
+            el.value = '';
+        });
+        
+        modal.querySelectorAll('.form-error').forEach(function(el) {
+            el.style.display = 'none';
+        });
+        }
+        document.getElementById('modal-tambah').addEventListener('click', function(e) {
+            if (e.target === this) tutupModalTambah();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') tutupModalTambah();
+        });
+
+        @if($errors->any())
+            bukaModalTambah();
+        @endif
+    </script>
 @endsection

@@ -12,4 +12,20 @@ class LayananController extends Controller
         $layanan = Layanan::orderBy('id_layanan')->get();
         return view('admin.layanan.index', compact('layanan'));
     }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nama_layanan' => 'required|string|max:100',
+            'deskripsi'    => 'required|string',
+            'harga'        => 'required|numeric|min:1',
+        ]);
+
+        $layanan = Layanan::create($request->all());
+
+        return redirect()->route('admin.layanan.index')->with('notifikasi', [
+            'title'   => 'Layanan berhasil ditambahkan',
+            'message' => '"' . $layanan->nama_layanan . '" telah tampil di website.',
+        ]);
+    }
 }
