@@ -210,13 +210,20 @@ class PendaftaranController extends Controller
                          ->with('success', 'Data pendaftaran berhasil diperbarui!');
     }
 
-    public function destroy(Pendaftaran $pendaftaran)
+        public function destroy(Pendaftaran $pendaftaran)
     {
-        $pendaftaran->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($pendaftaran) {
+            if ($pendaftaran->antrian) {
+                $pendaftaran->antrian->delete();
+            }
+            $pendaftaran->delete();
+        });
 
-        return redirect()->route('pendaftaran.index')
-                         ->with('success', 'Data pendaftaran berhasil dihapus!');
+        return redirect()
+            ->route('pendaftaran.index', ['tab' => 'selesai'])
+            ->with('success', 'Pasien telah diselesaikan dan dihapus dari daftar.');
     }
+
 
     private function generateNomorAntrean(string $tglKunjungan): string
     {

@@ -2,6 +2,7 @@
 @section('judul', 'Pendaftaran - Cherry Pet Clinic')
 
 @section('isi')
+
 <style>
     .m2-head { margin-bottom:20px; } .m2-head h1 { font-size:26px; font-weight:700; color:#243046; } .m2-head p { font-size:13px; color:#6B7A90; margin-top:4px; }
     .m2-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
@@ -31,6 +32,7 @@
 @php
     $activeTab = $tab ?? request('tab', 'menunggu');
     $isAntrean = in_array($activeTab, ['diterima', 'antrean'], true);
+    $isSelesai = $activeTab === 'selesai';
 @endphp
 
 <div class="m2-head">
@@ -42,9 +44,9 @@
 
 <div class="m2-bar">
     <div class="m2-tabs">
-        <a href="{{ route('pendaftaran.index', ['tab' => 'menunggu']) }}" class="m2-tab {{ !$isAntrean && $activeTab !== 'selesai' ? 'aktif' : '' }}">Perlu diterima</a>
+        <a href="{{ route('pendaftaran.index', ['tab' => 'menunggu']) }}" class="m2-tab {{ !$isAntrean && !$isSelesai ? 'aktif' : '' }}">Perlu diterima</a>
         <a href="{{ route('pendaftaran.index', ['tab' => 'diterima']) }}" class="m2-tab {{ $isAntrean ? 'aktif' : '' }}">Antrean hari ini</a>
-        <a href="{{ route('pendaftaran.index', ['tab' => 'selesai']) }}" class="m2-tab {{ $activeTab === 'selesai' ? 'aktif' : '' }}">Selesai</a>
+        <a href="{{ route('pendaftaran.index', ['tab' => 'selesai']) }}" class="m2-tab {{ $isSelesai ? 'aktif' : '' }}">Selesai</a>
     </div>
     <a href="{{ route('pendaftaran.create') }}" class="m2-btn-daftar">+ Daftarkan Pasien Langsung</a>
 </div>
@@ -61,8 +63,8 @@
             <tr>
                 @if($isAntrean)<th>No.</th>@endif
                 <th>Hewan</th><th>Pemilik</th><th>Layanan</th>
-                <th>{{ $isAntrean ? 'Dokter' : 'Wilayah' }}</th>
-                <th>{{ $isAntrean ? 'Status' : 'Masuk' }}</th>
+                <th>{{ $isAntrean ? 'Dokter' : ($isSelesai ? 'Selesai' : 'Wilayah') }}</th>
+                <th>{{ $isAntrean ? 'Status' : ($isSelesai ? 'Pembayaran' : 'Masuk') }}</th>
                 <th></th>
             </tr>
         </thead>
@@ -98,6 +100,15 @@
                                     <button type="submit" class="m2-btn">{{ $isExam ? 'Lanjutkan' : 'Panggil' }}</button>
                                 </form>
                             @endif
+                        </td>
+                    @elseif($isSelesai)
+                        <td class="m2-masuk">{{ $item->updated_at ? $item->updated_at->format('H.i') : '-' }}</td>
+                        <td><span class="m2-badge b-done">Lunas</span></td>
+                        <td style="text-align:right">
+                            <form method="POST" action="{{ route('pendaftaran.destroy', $item) }}" onsubmit="return confirm('Selesaikan dan hapus data pasien ini dari daftar?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="m2-btn">Selesaikan</button>
+                            </form>
                         </td>
                     @else
                         <td>{{ $pemilik->wilayah ?? $pemilik->alamat ?? '-' }}</td>
