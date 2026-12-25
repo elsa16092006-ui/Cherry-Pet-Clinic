@@ -1,6 +1,6 @@
 @php
-    // Tombol ini diarahkan ke modul pendaftaran (Anggota 2) begitu route-nya ada
-    $urlDaftar = Route::has('pendaftaran.create') ? route('pendaftaran.create') : '#';
+    // Tombol ini diarahkan ke formulir reservasi mandiri (publik)
+    $urlDaftar = Route::has('reservasi.create') ? route('reservasi.create') : '#';
 @endphp
 
 <section id="beranda" class="hero">

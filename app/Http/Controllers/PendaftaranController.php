@@ -260,4 +260,92 @@ class PendaftaranController extends Controller
             'data'    => $data,
         ], 200);
     }
+        public function formReservasi()
+    {
+        return view('reservasi.create', [
+            'dokter'  => Dokter::orderBy('nama_dokter')->get(),
+            'layanan' => Layanan::orderBy('nama_layanan')->get(),
+        ]);
+    }
+
+    public function simpanReservasi(Request $request)
+    {
+        $data = $request->validate([
+            'nama_pemilik'  => 'required|string|max:100',
+            'no_hp'         => 'required|string|max:20',
+            'alamat'        => 'nullable|string|max:255',
+            'nama_hewan'    => 'required|string|max:100',
+            'jenis_hewan'   => 'required|string|max:50',
+            'ras'           => 'nullable|string|max:50',
+            'jenis_kelamin' => 'required|in:Jantan,Betina',
+            'id_dokter'     => 'required|exists:dokter,id_dokter',
+            'id_layanan'    => 'required|exists:layanan,id_layanan',
+            'tgl_kunjungan' => 'required|date',
+            'jam_kunjungan' => 'required',
+            'keluhan'       => 'nullable|string|max:500',
+        ]);
+
+        $pemilik = Pemilik::firstOrCreate(
+            ['no_hp' => $data['no_hp']],
+            ['nama_pemilik' => $data['nama_pemilik'], 'alamat' => $data['alamat'] ?? '-']
+        );
+
+        $hewan = Hewan::firstOrCreate(
+            ['id_pemilik' => $pemilik->id_pemilik, 'nama_hewan' => $data['nama_hewan']],
+            [
+                'no_rekam_medis' => 'RM-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+                'jenis'          => $data['jenis_hewan'],
+                'ras'            => $data['ras'] ?? '-',
+                'jenis_kelamin'  => $data['jenis_kelamin'],
+            ]
+        );
+
+        $pendaftaran = Pendaftaran::create([
+            'id_hewan'       => $hewan->id_hewan,
+            'id_dokter'      => $data['id_dokter'],
+            'id_layanan'     => $data['id_layanan'],
+            'id_staff'       => null, // ubah ke 1 jika tidak boleh NULL
+            'kode_reservasi' => 'RSV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+            'tgl_kunjungan'  => $data['tgl_kunjungan'],
+            'jam_kunjungan'  => $data['jam_kunjungan'],
+            'keluhan'        => $data['keluhan'] ?? null,
+            'sumber'         => 'online',
+            'status'         => 'Menunggu Verifikasi',
+        ]);
+
+        return back()->with('reservasi_berhasil', [
+            'kode'          => $pendaftaran->kode_reservasi,
+            'nama_hewan'    => $hewan->nama_hewan,
+            'tgl_kunjungan' => $data['tgl_kunjungan'],
+            'jam_kunjungan' => $data['jam_kunjungan'],
+        ]);
+    }
+
+    public function cekDataPasien(Request $request)
+    {
+        $q = trim((string) $request->query('q'));
+        $hewan = Hewan::with('pemilik')
+            ->where('no_rekam_medis', $q)
+            ->orWhereHas('pemilik', fn ($p) => $p->where('no_hp', $q))
+            ->latest('id_hewan')
+            ->first();
+
+        if (!$hewan) {
+            return response()->json(['found' => false, 'message' => 'Data tidak ditemukan.']);
+        }
+
+        return response()->json([
+            'found' => true,
+            'data'  => [
+                'nama_pemilik'  => $hewan->pemilik->nama_pemilik,
+                'no_hp'         => $hewan->pemilik->no_hp,
+                'alamat'        => $hewan->pemilik->alamat === '-' ? '' : $hewan->pemilik->alamat,
+                'nama_hewan'    => $hewan->nama_hewan,
+                'jenis_hewan'   => $hewan->jenis,
+                'ras'           => $hewan->ras === '-' ? '' : $hewan->ras,
+                'jenis_kelamin' => $hewan->jenis_kelamin,
+            ],
+        ]);
+    }
+
 }

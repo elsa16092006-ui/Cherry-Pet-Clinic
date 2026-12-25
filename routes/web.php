@@ -42,6 +42,11 @@ Route::post('pendaftaran/{pendaftaran}/terima', [PendaftaranController::class, '
 Route::post('pendaftaran/{pendaftaran}/tolak', [PendaftaranController::class, 'tolak'])->name('pendaftaran.tolak');
 Route::resource('pendaftaran', PendaftaranController::class);
 
+Route::get('/reservasi', [PendaftaranController::class, 'formReservasi'])->name('reservasi.create');
+Route::post('/reservasi', [PendaftaranController::class, 'simpanReservasi'])->name('reservasi.store');
+Route::get('/reservasi/cek-data', [PendaftaranController::class, 'cekDataPasien'])->name('reservasi.cekData');
+
+
 Route::patch('antrian/{antrian}/status', [AntrianController::class, 'updateStatus'])->name('antrian.updateStatus');
 Route::resource('antrian', AntrianController::class)->only(['index', 'destroy']);
 Route::patch('/antrian/{antrian}/lanjutkan', [AntrianController::class, 'lanjutkan'])
