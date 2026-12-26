@@ -38,6 +38,23 @@ class KontrolUlangController extends Controller
         return redirect('/kontrol-ulang')->with('success', 'Jadwal berhasil ditambahkan.');
     }
 
+        public function edit(KontrolUlang $kontrolUlang)
+    {
+        return $this->form($kontrolUlang);
+    }
+
+    public function update(Request $request, KontrolUlang $kontrolUlang)
+    {
+        $data = $this->validasi($request);
+
+        DB::transaction(function () use ($data, $request, $kontrolUlang) {
+            $kontrolUlang->update($data);
+            $this->aturPengingat($kontrolUlang, $request);
+        });
+
+        return redirect('/kontrol-ulang')->with('success', 'Jadwal berhasil diubah.');
+    }
+
     private function form(KontrolUlang $jadwal)
     {
         return view('kontrol-ulang.form', [

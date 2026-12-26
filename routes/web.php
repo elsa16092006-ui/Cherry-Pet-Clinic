@@ -31,6 +31,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index']);
     Route::get('/kontrol-ulang/create', [KontrolUlangController::class, 'create']);
     Route::post('/kontrol-ulang', [KontrolUlangController::class, 'store']); 
+    Route::get('/kontrol-ulang/{kontrolUlang}/edit', [KontrolUlangController::class, 'edit']);
+    Route::put('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'update']);
 });
 
 // ===== KONTROL ULANG - PET OWNER (publik) =====
