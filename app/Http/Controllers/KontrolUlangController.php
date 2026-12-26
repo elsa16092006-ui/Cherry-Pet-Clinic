@@ -38,7 +38,7 @@ class KontrolUlangController extends Controller
         return redirect('/kontrol-ulang')->with('success', 'Jadwal berhasil ditambahkan.');
     }
 
-        public function edit(KontrolUlang $kontrolUlang)
+    public function edit(KontrolUlang $kontrolUlang)
     {
         return $this->form($kontrolUlang);
     }
@@ -53,6 +53,17 @@ class KontrolUlangController extends Controller
         });
 
         return redirect('/kontrol-ulang')->with('success', 'Jadwal berhasil diubah.');
+    }
+
+        public function destroy(KontrolUlang $kontrolUlang)
+    {
+        DB::transaction(function () use ($kontrolUlang) {
+            $kontrolUlang->pengingats()->where('status', 'terjadwal')
+                ->update(['status' => 'dibatalkan']);
+            $kontrolUlang->delete();
+        });
+
+        return redirect('/kontrol-ulang')->with('success', 'Jadwal berhasil dihapus.');
     }
 
     private function form(KontrolUlang $jadwal)
