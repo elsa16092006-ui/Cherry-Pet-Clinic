@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KontrolUlangController;
+use App\Http\Controllers\CekJadwalController; 
 
 // ===== Route Beranda =====
 Route::get('/', [BerandaController::class, 'index'])->name('home');
@@ -37,5 +38,6 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // ===== KONTROL ULANG - PET OWNER (publik) =====
-Route::get('/kontrol-ulang/cek', fn() => redirect('/kontrol-ulang/hasil'))->name('kontrol.cek');
-Route::get('/kontrol-ulang/hasil', fn() => view('kontrol-ulang.hasil'));
+Route::get('/kontrol-ulang/cek', [CekJadwalController::class, 'cek'])
+    ->middleware('throttle:10,1')->name('kontrol.cek');
+Route::get('/kontrol-ulang/hasil', [CekJadwalController::class, 'hasil']);
