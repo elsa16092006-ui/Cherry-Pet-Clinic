@@ -293,6 +293,10 @@
 
 <!-- ==================== TAB MENDATANG ==================== -->
 <div id="tab-mendatang" class="tab-content">
+    @if (session('success'))
+        <p><span class="badge badge-success">{{ session('success') }}</span></p>
+    @endif
+
     <table class="data-table">
         <thead>
             <tr>
@@ -305,124 +309,49 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Rio</span>
-                            <span class="pet-owner">Pak Andi</span>
+            @forelse ($mendatang as $item)
+                @php $pengingat = $item->pengingats->sortByDesc('id')->first(); @endphp
+                <tr>
+                    <td>
+                        <div class="pet-info">
+                            <div class="pet-avatar"><i data-lucide="user"></i></div>
+                            <div>
+                                <span class="pet-name">{{ $item->hewan->nama_hewan }}</span>
+                                <span class="pet-owner">{{ $item->pemilik->nama_pemilik }}</span>
+                            </div>
                         </div>
-                    </div>
-                </td>
-                <td>Kamis, 12 Nov 2026</td>
-                <td>09.00</td>
-                <td>Cek hasil pengobatan</td>
-                <td><span class="badge badge-success">Pengingat terkirim</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Rio" data-pemilik="Pak Andi" data-tanggal="Kamis, 12 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Cleo</span>
-                            <span class="pet-owner">Ibu Ratna</span>
+                    </td>
+                    <td>{{ $item->tanggal_formatted }}</td>
+                    <td>{{ \Carbon\Carbon::parse($item->jam_kontrol)->format('H.i') }}</td>
+                    <td>{{ $item->alasan_kontrol }}</td>
+                    <td>
+                        <span class="badge {{ $pengingat?->status === 'terkirim' ? 'badge-success' : 'badge-gray' }}">
+                            {{ $pengingat ? 'Pengingat ' . $pengingat->status : 'Belum ada pengingat' }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <div class="aksi-group">
+                            <a href="{{ url('/kontrol-ulang/' . $item->id . '/edit') }}"
+                               class="btn-ubah" style="text-decoration: none;">Ubah</a>
+                            <form method="POST" action="{{ url('/kontrol-ulang/' . $item->id) }}"
+                                  onsubmit="return confirm('Hapus jadwal ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-ubah">Hapus</button>
+                            </form>
                         </div>
-                    </div>
-                </td>
-                <td>Jumat, 13 Nov 2026</td>
-                <td>10.30</td>
-                <td>Suntik vaksin lanjutan</td>
-                <td><span class="badge badge-gray">Pengingat terjadwal</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Cleo" data-pemilik="Ibu Ratna" data-tanggal="Jumat, 13 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Daisy</span>
-                            <span class="pet-owner">Pak Rudi</span>
-                        </div>
-                    </div>
-                </td>
-                <td>Sabtu, 14 Nov 2026</td>
-                <td>09.30</td>
-                <td>Cek luka operasi</td>
-                <td><span class="badge badge-gray">Pengingat terjadwal</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Daisy" data-pemilik="Pak Rudi" data-tanggal="Sabtu, 14 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Oscar</span>
-                            <span class="pet-owner">Ibu Fitri</span>
-                        </div>
-                    </div>
-                </td>
-                <td>Senin, 16 Nov 2026</td>
-                <td>13.00</td>
-                <td>Cek hasil lab</td>
-                <td><span class="badge badge-gray">Pengingat terjadwal</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Oscar" data-pemilik="Ibu Fitri" data-tanggal="Senin, 16 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Pepper</span>
-                            <span class="pet-owner">Pak Hasan</span>
-                        </div>
-                    </div>
-                </td>
-                <td>Selasa, 17 Nov 2026</td>
-                <td>11.00</td>
-                <td>Cek hasil pengobatan</td>
-                <td><span class="badge badge-gray">Pengingat terjadwal</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Pepper" data-pemilik="Pak Hasan" data-tanggal="Selasa, 17 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6">Belum ada jadwal mendatang.</td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
-    <p style="color: var(--text-muted); font-size: 13px; margin-top: 15px;">Menampilkan 5 dari 8 jadwal</p>
+    <p style="color: var(--text-muted); font-size: 13px; margin-top: 15px;">
+        Menampilkan {{ $mendatang->count() }} jadwal
+    </p>
 </div>
 
 <!-- ==================== INCLUDE SEMUA MODAL ==================== -->

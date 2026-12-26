@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KontrolUlangController;
 
 // ===== Route Beranda =====
 Route::get('/', [BerandaController::class, 'index'])->name('home');
@@ -27,7 +28,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
  // ===== KONTROL ULANG - ADMIN =====
-    Route::get('/kontrol-ulang', fn() => view('kontrol-ulang.index'));
+    Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index']);
     Route::get('/kontrol-ulang/create', fn() => view('kontrol-ulang.create'));
 });
 

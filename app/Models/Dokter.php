@@ -22,6 +22,11 @@ class Dokter extends Model
         return $this->attributes['nama_dokter'] ?? null;
     }
 
+    public function jadwal(): HasMany
+    {
+        return $this->hasMany(JadwalPraktik::class, 'id_dokter', 'id_dokter');
+    }
+
     public function kontrolUlangs(): HasMany
     {
         return $this->hasMany(KontrolUlang::class, 'dokter_id', 'id_dokter');
