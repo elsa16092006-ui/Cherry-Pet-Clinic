@@ -3,6 +3,10 @@
 @section('judul', 'Kontrol Ulang')
 
 @section('isi')
+<style>
+    .page-header, .tabs-row, .tab-content { zoom: 0.8; }
+    .tab-content { overflow-x: auto; }
+</style>
 <div class="page-header">
     <div>
         <h2>Kontrol Ulang</h2>

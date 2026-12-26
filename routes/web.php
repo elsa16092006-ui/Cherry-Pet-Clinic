@@ -29,7 +29,8 @@ Route::middleware(['auth'])->group(function () {
 
  // ===== KONTROL ULANG - ADMIN =====
     Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index']);
-    Route::get('/kontrol-ulang/create', fn() => view('kontrol-ulang.create'));
+    Route::get('/kontrol-ulang/create', [KontrolUlangController::class, 'create']);
+    Route::post('/kontrol-ulang', [KontrolUlangController::class, 'store']); 
 });
 
 // ===== KONTROL ULANG - PET OWNER (publik) =====
