@@ -13,11 +13,8 @@
         .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
         .stat-card { background: #fff; border: 1px solid #CBD6EA; border-radius: 14px; padding: 20px; }
         .stat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-        .stat-ikon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .stat-ikon { width: 38px; height: 38px; border-radius: 50%; background: #FAEEF0; color: #9E2A3B; display: flex; align-items: center; justify-content: center; }
         .stat-ikon svg { width: 20px; height: 20px; }
-        .stat-ikon.biru { background: #EAF0F7; color: #2F3B52; }
-        .stat-ikon.kuning { background: #FBF0D6; color: #7A5A12; }
-        .stat-ikon.merah { background: #FAEEF0; color: #9E2A3B; }
         .stat-judul { font-size: 14px; font-weight: 600; color: #2F3B52; }
         .stat-angka { font-size: 30px; font-weight: 700; color: #2F3B52; }
         .stat-sub { font-size: 12px; color: #667388; }
@@ -43,8 +40,9 @@
         .kerja-info { flex: 1; }
         .kerja-judul { font-weight: 600; font-size: 14px; color: #2F3B52; }
         .kerja-sub { font-size: 12px; color: #667388; }
-        .btn-lihat { background: #FAEEF0; color: #9E2A3B; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all .2s; }
+        .btn-lihat { background: #B35463; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all .2s; }
         .btn-lihat:hover { background: #9E2A3B; color: #fff; }
+        a.btn-lihat { text-decoration: none; display: inline-block; }
 
         @media (max-width: 1000px) {
             .stat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -122,17 +120,17 @@
             <div class="panel-body">
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Terima 3 pendaftaran baru</div><div class="kerja-sub">Dari formulir online</div></div>
-                    <button class="btn-lihat">Lihat</button>
+                    <div class="kerja-info"><div class="kerja-judul">Terima {{ $pendaftaranBaru }} pendaftaran baru</div><div class="kerja-sub">Dari formulir online</div></div>
+                    <a href="{{ route('pendaftaran.index') }}" class="btn-lihat">Lihat</a>
                 </div>
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">2 Pasien perlu dibuat tagihan</div><div class="kerja-sub">Pemeriksaan sudah selesai</div></div>
+                    <div class="kerja-info"><div class="kerja-judul">Buat tagihan 2 pasien</div><div class="kerja-sub">Pemeriksaan sudah selesai</div></div>
                     <button class="btn-lihat">Lihat</button>
                 </div>
                 <div class="kerja-item">
-                    <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" x2="21" y1="6" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Lihat Stok Barang Menipis</div><div class="kerja-sub">3 barang hampir habis</div></div>
+                    <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></div>
+                    <div class="kerja-info"><div class="kerja-judul">Lihat 3 stok barang menipis</div><div class="kerja-sub">Barang hampir habis</div></div>
                     <button class="btn-lihat">Lihat</button>
                 </div>
                 <div class="kerja-item">
