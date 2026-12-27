@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\KontrolUlang;
+use App\Models\Antrian;
 use App\Models\Dokter;
 use App\Models\Hewan;
+use App\Models\KontrolUlang;
 use App\Models\Pemeriksaan;
 use App\Models\Staff;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class KontrolUlangController extends Controller
 {
@@ -105,15 +106,32 @@ class KontrolUlangController extends Controller
             $q->where('id_hewan', $validated['hewan_id']);
         })->latest('id_pemeriksaan')->first();
 
+        // Kalau belum pernah ada, buatkan otomatis dari antrean terakhir hewan tsb
         if (!$pemeriksaan) {
-            abort(422, 'Hewan ini belum pernah diperiksa. Silakan daftarkan hewan terlebih dahulu.');
+            $antrean = Antrian::whereHas('pendaftaran', function ($q) use ($validated) {
+                $q->where('id_hewan', $validated['hewan_id']);
+            })->latest('id_antrean')->first()
+                ?? Antrian::latest('id_antrean')->first();
+
+            if (!$antrean) {
+                throw ValidationException::withMessages([
+                    'hewan_id' => 'Belum ada data antrean. Silakan daftarkan hewan di menu Pendaftaran terlebih dahulu.',
+                ]);
+            }
+
+            $pemeriksaan = Pemeriksaan::create([
+                'id_antrean'        => $antrean->id_antrean,
+                'nomor_rekam_medis' => 'RM-' . now()->format('Ymd') . '-' . $antrean->id_antrean,
+                'diagnosis'         => '-',
+                'catatan'           => 'Otomatis dibuat saat tambah jadwal kontrol ulang',
+            ]);
         }
 
         // Ambil no_hp pemilik dari hewan
         $hewan = Hewan::with('pemilik')->findOrFail($validated['hewan_id']);
         $noHp = preg_replace('/^0/', '62', preg_replace('/\D/', '', $hewan->pemilik->no_hp));
 
-        // Ambil staff admin pertama sebagai default (bisa diganti dengan auth()->user() kalau ada)
+        // Ambil staff admin pertama sebagai default
         $staff = Staff::first();
 
         return [

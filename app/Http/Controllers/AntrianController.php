@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Antrian;
+use App\Models\Pemeriksaan;
 use Illuminate\Http\Request;
 
 class AntrianController extends Controller
@@ -56,6 +57,14 @@ class AntrianController extends Controller
         $antrian->pendaftaran?->update(['status' => 'Selesai']);
         return back()->with('success', "Antrean {$antrian->nomor_antrean} telah selesai.");
     }
+    Pemeriksaan::firstOrCreate(
+                ['id_antrean' => $antrian->id_antrean],
+                [
+                    'id_dokter' => $antrian->pendaftaran?->id_dokter ?? 1,
+                    'diagnosis' => '-',
+                    'catatan'   => 'Otomatis dibuat saat antrean selesai',
+                ]
+            );
 
     return back();
 }
