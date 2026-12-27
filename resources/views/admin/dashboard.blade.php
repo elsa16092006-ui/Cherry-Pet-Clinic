@@ -58,7 +58,7 @@
                 <div class="stat-ikon biru"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
                 <div class="stat-judul">Pendaftaran baru</div>
             </div>
-            <div class="stat-angka">3</div>
+            <div class="stat-angka">{{ $pendaftaranBaru }}</div>
             <div class="stat-sub">perlu diterima</div>
         </div>
         <div class="stat-card">
@@ -91,31 +91,29 @@
         <div class="panel">
             <div class="panel-head">Antrean hari ini</div>
             <div class="panel-body">
-                <div class="antre-item">
-                    <div class="antre-badge">A-01</div>
-                    <div class="antre-info"><div class="antre-nama">Kiko</div><div class="antre-detail">Kucing · Pak Rudi</div></div>
-                    <span class="pill biru">Sedang diperiksa</span>
-                </div>
-                <div class="antre-item">
-                    <div class="antre-badge">A-02</div>
-                    <div class="antre-info"><div class="antre-nama">Nala</div><div class="antre-detail">Anjing · Ibu Maya</div></div>
-                    <span class="pill kuning">Menunggu</span>
-                </div>
-                <div class="antre-item">
-                    <div class="antre-badge">A-03</div>
-                    <div class="antre-info"><div class="antre-nama">Rocky</div><div class="antre-detail">Anjing · Pak Hadi</div></div>
-                    <span class="pill kuning">Menunggu</span>
-                </div>
-                <div class="antre-item">
-                    <div class="antre-badge">A-04</div>
-                    <div class="antre-info"><div class="antre-nama">Mimi</div><div class="antre-detail">Kucing · Ibu Rina</div></div>
-                    <span class="pill kuning">Menunggu</span>
-                </div>
-                <div class="antre-item">
-                    <div class="antre-badge">A-05</div>
-                    <div class="antre-info"><div class="antre-nama">Bruno</div><div class="antre-detail">Anjing · Ibu Luna</div></div>
-                    <span class="pill kuning">Menunggu</span>
-                </div>
+                                @forelse($antreanHariIni as $item)
+                    @php
+                        $statusAntrean = $item->antrian->status_antrean ?? 'Menunggu';
+                        $pillClass = $statusAntrean === 'Menunggu' ? 'kuning' : 'biru';
+                    @endphp
+                    <div class="antre-item">
+                        <div class="antre-badge">{{ $item->antrian->nomor_antrean ?? '-' }}</div>
+                        <div class="antre-info">
+                            <div class="antre-nama">{{ $item->hewan->nama_hewan ?? '-' }}</div>
+                            <div class="antre-detail">
+                                {{ $item->hewan->jenis ?? '-' }} · {{ $item->hewan->pemilik->nama_pemilik ?? '-' }}
+                            </div>
+                        </div>
+                        <span class="pill {{ $pillClass }}">{{ $statusAntrean }}</span>
+                    </div>
+                @empty
+                    <div class="antre-item">
+                        <div class="antre-info">
+                            <div class="antre-detail">Belum ada antrean hari ini.</div>
+                        </div>
+                    </div>
+                @endforelse
+
             </div>
         </div>
 
