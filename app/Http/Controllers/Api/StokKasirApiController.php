@@ -13,7 +13,7 @@ class StokKasirApiController extends Controller
     public function barangIndex(): JsonResponse
     {
         return response()->json([
-            'data' => Barang::query()->orderBy('kode_barang')->get(),
+            'data' => Barang::query()->orderBy('nama_barang')->get(),
         ]);
     }
 

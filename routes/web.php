@@ -32,17 +32,27 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-Route::prefix('stok-kasir')->name('stok-kasir.')->group(function () {
-    Route::resource('barang', BarangController::class)->except(['create', 'show', 'edit']);
+Route::name('stok-kasir.')->group(function () {
+    // Stok Obat & Alkes -> /stok-obat-alkes
+    Route::resource('stok-obat-alkes', BarangController::class)
+        ->except(['create', 'show', 'edit'])
+        ->names('barang')
+        ->parameters(['stok-obat-alkes' => 'barang']);
 
-    Route::get('mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
-    Route::post('mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
+    // Mutasi Stok -> /stok-obat-alkes/mutasi
+    Route::get('stok-obat-alkes/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
+    Route::post('stok-obat-alkes/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
 
-    Route::resource('tagihan', TagihanController::class)->only(['index', 'show', 'store']);
-    Route::post('tagihan/{tagihan}/tindakan', [TagihanController::class, 'storeTindakan'])->name('tagihan.tindakan.store');
-    Route::post('tagihan/{tagihan}/obat', [TagihanController::class, 'storeObat'])->name('tagihan.obat.store');
-    Route::patch('tagihan/{tagihan}/cancel', [TagihanController::class, 'cancel'])->name('tagihan.cancel');
+    // Pembayaran (Tagihan) -> /pembayaran
+    Route::resource('pembayaran', TagihanController::class)
+        ->only(['index', 'show', 'store'])
+        ->names('tagihan')
+        ->parameters(['pembayaran' => 'tagihan']);
 
-    Route::post('tagihan/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('tagihan.pembayaran.store');
-    Route::post('tagihan/{tagihan}/struk', [PengirimanStrukController::class, 'store'])->name('tagihan.struk.store');
+    Route::post('pembayaran/{tagihan}/tindakan', [TagihanController::class, 'storeTindakan'])->name('tagihan.tindakan.store');
+    Route::post('pembayaran/{tagihan}/obat', [TagihanController::class, 'storeObat'])->name('tagihan.obat.store');
+    Route::patch('pembayaran/{tagihan}/cancel', [TagihanController::class, 'cancel'])->name('tagihan.cancel');
+
+    Route::post('pembayaran/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('tagihan.pembayaran.store');
+    Route::post('pembayaran/{tagihan}/struk', [PengirimanStrukController::class, 'store'])->name('tagihan.struk.store');
 });
