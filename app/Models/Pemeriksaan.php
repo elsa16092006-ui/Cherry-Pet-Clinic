@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,13 +13,19 @@ class Pemeriksaan extends Model
     use SoftDeletes;
 
     protected $table = 'pemeriksaan';
-    protected $primaryKey = 'id_pemeriksaan';   
+    protected $primaryKey = 'id_pemeriksaan';
     public $incrementing = true;
     protected $keyType = 'int';
 
     protected $fillable = [
-        'id_antrean','nomor_rekam_medis','diagnosis','catatan',
-        'waktu_selesai','perlu_kontrol','interval_kontrol_hari','status',
+        'id_antrean',
+        'nomor_rekam_medis',
+        'diagnosis',
+        'catatan',
+        'waktu_selesai',
+        'perlu_kontrol',
+        'interval_kontrol_hari',
+        'status',
     ];
 
     protected $casts = [
@@ -31,18 +39,29 @@ class Pemeriksaan extends Model
         parent::boot();
         static::creating(function ($p) {
             if (!$p->nomor_rekam_medis) {
-                $p->nomor_rekam_medis = 'RM-'.date('Ymd').'-'.strtoupper(Str::random(4));
+                $p->nomor_rekam_medis = 'RM-' . date('Ymd') . '-' . strtoupper(Str::random(4));
             }
         });
     }
 
     public function antrean(): BelongsTo
     {
-        return $this->belongsTo(Antrean::class, 'id_antrean', 'id_antrean');
+        return $this->belongsTo(Antrian::class, 'id_antrean', 'id_antrean');
     }
 
     public function kontrolUlangs(): HasMany
     {
-        return $this->hasMany(KontrolUlang::class, 'pemeriksaan_id', 'id_pemeriksaan');
+        return $this->hasMany(KontrolUlang::class, 'id_pemeriksaan', 'id_pemeriksaan');
+    }
+
+    // ===== ACCESSOR: Akses hewan & pemilik lewat antrean =====
+     public function getHewanAttribute()
+    {
+        return $this->antrean?->hewan;
+    }
+
+    public function getPemilikAttribute()
+    {
+        return $this->antrean?->hewan?->pemilik;
     }
 }

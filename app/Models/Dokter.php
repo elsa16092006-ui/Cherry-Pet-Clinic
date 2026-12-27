@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ class Dokter extends Model
     protected $fillable = [
         'nama_dokter',
         'spesialisasi',
-        'foto'
+        'foto',
     ];
 
     public function getNamaAttribute()
@@ -29,11 +30,11 @@ class Dokter extends Model
 
     public function kontrolUlangs(): HasMany
     {
-        return $this->hasMany(KontrolUlang::class, 'dokter_id', 'id_dokter');
+        return $this->hasMany(KontrolUlang::class, 'id_dokter', 'id_dokter');
     }
 
     public function pemeriksaans(): HasMany
     {
-        return $this->hasMany(Pemeriksaan::class, 'dokter_id', 'id_dokter');
+        return $this->hasMany(Pemeriksaan::class, 'id_dokter', 'id_dokter');
     }
 }

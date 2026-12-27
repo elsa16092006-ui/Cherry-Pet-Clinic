@@ -12,16 +12,28 @@ class KontrolUlang extends Model
     use SoftDeletes;
 
     protected $table = 'kontrol_ulang';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id_kontrol';
+    protected $keyType = 'int';
+    public $incrementing = true;
+
     protected $fillable = [
-        'kode_reservasi', 'hewan_id', 'pemilik_id', 'dokter_id', 'pemeriksaan_id',
-        'tanggal_kontrol', 'jam_kontrol', 'alasan_kontrol',
-        'status', 'sumber', 'no_hp_pemilik',
-        'jumlah_reschedule', 'terakhir_dihubungi', 'konfirmasi_hadir_at',
+        'kode_reservasi',
+        'id_pemeriksaan',
+        'id_dokter',
+        'id_staff',
+        'tgl_kontrol',
+        'jam_kontrol',
+        'alasan',
+        'status_kontrol',
+        'sumber',
+        'no_hp_pemilik',
+        'jumlah_reschedule',
+        'terakhir_dihubungi',
+        'konfirmasi_hadir_at',
     ];
 
     protected $casts = [
-        'tanggal_kontrol' => 'date',
+        'tgl_kontrol' => 'date',
         'terakhir_dihubungi' => 'datetime',
         'konfirmasi_hadir_at' => 'datetime',
     ];
@@ -32,71 +44,81 @@ class KontrolUlang extends Model
 
         static::creating(function ($k) {
             if (!$k->kode_reservasi) {
-                $seq = (static::max('id') ?? 0) + 1;
+                $seq = (static::max('id_kontrol') ?? 0) + 1;
                 $k->kode_reservasi = 'RES-' . date('Ymd') . '-' . str_pad($seq, 3, '0', STR_PAD_LEFT);
             }
         });
     }
 
-    public function hewan(): BelongsTo
+    // ===== RELASI =====
+    public function pemeriksaan(): BelongsTo
     {
-        return $this->belongsTo(Hewan::class, 'hewan_id', 'id_hewan');
-    }
-
-    public function pemilik(): BelongsTo
-    {
-        return $this->belongsTo(Pemilik::class, 'pemilik_id', 'id_pemilik');
+        return $this->belongsTo(Pemeriksaan::class, 'id_pemeriksaan', 'id_pemeriksaan');
     }
 
     public function dokter(): BelongsTo
     {
-        return $this->belongsTo(Dokter::class, 'dokter_id', 'id_dokter');
+        return $this->belongsTo(Dokter::class, 'id_dokter', 'id_dokter');
     }
 
-    public function pemeriksaan(): BelongsTo
+    public function staff(): BelongsTo
     {
-        return $this->belongsTo(Pemeriksaan::class, 'pemeriksaan_id', 'id_pemeriksaan');
+        return $this->belongsTo(Staff::class, 'id_staff', 'id_staff');
     }
 
     public function pengingats(): HasMany
     {
-        return $this->hasMany(Pengingat::class, 'kontrol_ulang_id', 'id');
+        return $this->hasMany(Pengingat::class, 'id_kontrol', 'id_kontrol');
     }
 
     public function logTindakLanjut(): HasMany
     {
-        return $this->hasMany(LogTindakLanjut::class, 'kontrol_ulang_id', 'id');
+        return $this->hasMany(LogTindakLanjut::class, 'id_kontrol', 'id_kontrol');
     }
 
+    // ===== ACCESSOR: Akses hewan/pemilik lewat pemeriksaan =====
+    public function getHewanAttribute()
+    {
+        return $this->pemeriksaan?->hewan;
+    }
+
+    public function getPemilikAttribute()
+    {
+        return $this->pemeriksaan?->hewan?->pemilik;
+    }
+
+    // ===== ACCESSOR: Helper untuk view =====
     public function getHariTerlambatAttribute(): int
     {
-        if ($this->tanggal_kontrol->isFuture() || $this->tanggal_kontrol->isToday()) {
+        if (!$this->tgl_kontrol) return 0;
+        if ($this->tgl_kontrol->isFuture() || $this->tgl_kontrol->isToday()) {
             return 0;
         }
-        return (int) now()->diffInDays($this->tanggal_kontrol);
+        return (int) now()->diffInDays($this->tgl_kontrol);
     }
 
     public function getTanggalFormattedAttribute(): string
     {
-        return $this->tanggal_kontrol->locale('id')->isoFormat('dddd, D MMM YYYY');
+        return $this->tgl_kontrol->locale('id')->isoFormat('dddd, D MMMM YYYY');
     }
 
+    // ===== SCOPES =====
     public function scopeHariIni($query)
     {
-        return $query->whereDate('tanggal_kontrol', today())
-                     ->whereIn('status', ['terjadwal', 'belum_datang']);
+        return $query->whereDate('tgl_kontrol', today())
+                     ->whereIn('status_kontrol', ['terjadwal', 'belum_datang']);
     }
 
     public function scopeTerlambat($query)
     {
-        return $query->whereDate('tanggal_kontrol', '<', today())
-                     ->whereIn('status', ['terjadwal', 'belum_datang', 'terlambat']);
+        return $query->whereDate('tgl_kontrol', '<', today())
+                     ->whereIn('status_kontrol', ['terjadwal', 'belum_datang', 'terlambat']);
     }
 
     public function scopeMendatang($query)
     {
-        return $query->whereDate('tanggal_kontrol', '>', today())
-                     ->where('status', 'terjadwal');
+        return $query->whereDate('tgl_kontrol', '>', today())
+                     ->where('status_kontrol', 'terjadwal');
     }
 
     public function scopeVerifikasi($query, $kode, $noHp)

@@ -1,30 +1,41 @@
 <?php
+
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pengingat extends Model
 {
     protected $table = 'pengingat';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id_pengingat';
+    protected $keyType = 'int';
+    public $incrementing = true;
 
     protected $fillable = [
-        'kontrol_ulang_id','jenis','status',
-        'waktu_terjadwal','waktu_terkirim','isi_pesan','jumlah_retry','pesan_error',
+        'id_kontrol',
+        'saluran',
+        'jadwal_kirim',
+        'status_kirim',
+        'isi_pesan',
+        'waktu_terkirim',
+        'jumlah_retry',
+        'pesan_error',
     ];
 
     protected $casts = [
-        'waktu_terjadwal' => 'datetime',
+        'jadwal_kirim' => 'datetime',
         'waktu_terkirim' => 'datetime',
     ];
 
     public function kontrolUlang(): BelongsTo
     {
-        return $this->belongsTo(KontrolUlang::class, 'kontrol_ulang_id', 'id');
+        return $this->belongsTo(KontrolUlang::class, 'id_kontrol', 'id_kontrol');
     }
 
     public function scopeJatuhTempo($q)
     {
-        return $q->where('status','terjadwal')->where('waktu_terjadwal','<=', now());
+        return $q->where('status_kirim', 'terjadwal')
+                 ->where('jadwal_kirim', '<=', now());
     }
 }

@@ -3,8 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\KontrolUlangController;
-use App\Http\Controllers\CekJadwalController; 
+use App\Http\Controllers\KontrolUlangController; 
+use App\Http\Controllers\CekJadwalController;
 
 // ===== Route Beranda =====
 Route::get('/', [BerandaController::class, 'index'])->name('home');
@@ -28,16 +28,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+
  // ===== KONTROL ULANG - ADMIN =====
-    Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index']);
-    Route::get('/kontrol-ulang/create', [KontrolUlangController::class, 'create']);
-    Route::post('/kontrol-ulang', [KontrolUlangController::class, 'store']); 
-    Route::get('/kontrol-ulang/{kontrolUlang}/edit', [KontrolUlangController::class, 'edit']);
-    Route::put('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'update']);
-    Route::delete('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'destroy']);
+    Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index'])->name('kontrol.index');
+    Route::get('/kontrol-ulang/create', [KontrolUlangController::class, 'create'])->name('kontrol.create');
+    Route::post('/kontrol-ulang', [KontrolUlangController::class, 'store'])->name('kontrol.store');
+    Route::get('/kontrol-ulang/{kontrolUlang}/edit', [KontrolUlangController::class, 'edit'])->name('kontrol.edit');
+    Route::put('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'update'])->name('kontrol.update');
+    Route::delete('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'destroy'])->name('kontrol.destroy');
 });
 
-// ===== KONTROL ULANG - PET OWNER (publik) =====
+// ===== KONTROL ULANG - PET OWNER (publik, tidak perlu login) =====
 Route::get('/kontrol-ulang/cek', [CekJadwalController::class, 'cek'])
     ->middleware('throttle:10,1')->name('kontrol.cek');
-Route::get('/kontrol-ulang/hasil', [CekJadwalController::class, 'hasil']);
+Route::get('/kontrol-ulang/hasil', [CekJadwalController::class, 'hasil'])->name('kontrol.hasil');
