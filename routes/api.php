@@ -1,19 +1,31 @@
 <?php
 
-use App\Http\Controllers\AntrianController;
-use App\Http\Controllers\HewanController;
-use App\Http\Controllers\PemilikController;
-use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\Api\AntrianApiController;
+use App\Http\Controllers\Api\HewanApiController;
+use App\Http\Controllers\Api\PemilikApiController;
+use App\Http\Controllers\Api\PendaftaranApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/pemilik', [PemilikController::class, 'apiIndex']);
-Route::get('/pemilik/{id}', [PemilikController::class, 'apiShow']);
+// REST API Modul Pemilik (GET only)
+Route::get('/pemilik', [PemilikApiController::class, 'index'])->name('api.pemilik.index');
+Route::get('/pemilik/{id}', [PemilikApiController::class, 'show'])
+    ->whereNumber('id')
+    ->name('api.pemilik.show');
 
-Route::get('/hewan', [HewanController::class, 'apiIndex']);
-Route::get('/hewan/{id}', [HewanController::class, 'apiShow']);
+// REST API Modul Hewan (GET only)
+Route::get('/hewan', [HewanApiController::class, 'index'])->name('api.hewan.index');
+Route::get('/hewan/{id}', [HewanApiController::class, 'show'])
+    ->whereNumber('id')
+    ->name('api.hewan.show');
 
-Route::get('/pendaftaran', [PendaftaranController::class, 'apiIndex']);
-Route::get('/pendaftaran/{id}', [PendaftaranController::class, 'apiShow']);
+// REST API Modul Pendaftaran (GET only)
+Route::get('/pendaftaran', [PendaftaranApiController::class, 'index'])->name('api.pendaftaran.index');
+Route::get('/pendaftaran/{id}', [PendaftaranApiController::class, 'show'])
+    ->whereNumber('id')
+    ->name('api.pendaftaran.show');
 
-Route::get('/antrian', [AntrianController::class, 'apiIndex']);
-Route::get('/antrian/{id}', [AntrianController::class, 'apiShow']);
+// REST API Modul Antrian (GET only)
+Route::get('/antrian', [AntrianApiController::class, 'index'])->name('api.antrian.index');
+Route::get('/antrian/{id}', [AntrianApiController::class, 'show'])
+    ->whereNumber('id')
+    ->name('api.antrian.show');
