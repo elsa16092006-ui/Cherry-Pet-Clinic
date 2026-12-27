@@ -1,10 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HewanController;
+use App\Http\Controllers\PemilikController;
+use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\KontrolUlangController; 
 use App\Http\Controllers\CekJadwalController;
+use Illuminate\Support\Facades\Route;
 
 // ===== Route Beranda =====
 Route::get('/', [BerandaController::class, 'index'])->name('home');
