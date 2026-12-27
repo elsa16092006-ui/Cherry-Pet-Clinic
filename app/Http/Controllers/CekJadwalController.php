@@ -16,7 +16,7 @@ class CekJadwalController extends Controller
             ? KontrolUlang::verifikasi($kode, $noHp)->first()
             : null;
 
-        session(['cek_jadwal_id' => $jadwal?->id]);
+        session(['cek_jadwal_id' => $jadwal?->id_kontrol]);
 
         return redirect('/kontrol-ulang/hasil');
     }
@@ -28,11 +28,15 @@ class CekJadwalController extends Controller
         return view('kontrol-ulang.hasil', compact('jadwal'));
     }
 
-    // Hanya jadwal yang lolos verifikasi di session ini yang boleh dilihat
     private function jadwalTerverifikasi(): ?KontrolUlang
     {
         $id = session('cek_jadwal_id');
 
-        return $id ? KontrolUlang::with(['hewan', 'pemilik', 'dokter'])->find($id) : null;
+        return $id
+            ? KontrolUlang::with([
+                'pemeriksaan.antrean.pendaftaran.hewan.pemilik',
+                'dokter',
+            ])->find($id)
+            : null;
     }
 }
