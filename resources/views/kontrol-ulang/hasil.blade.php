@@ -15,11 +15,11 @@
     </div>
 @else
     @php
-        $tanggal = $jadwal->tanggal_kontrol->locale('id')->isoFormat('dddd, D MMMM YYYY');
+        $tanggal = $jadwal->tgl_kontrol->locale('id')->isoFormat('dddd, D MMMM YYYY');
         $jam = \Carbon\Carbon::parse($jadwal->jam_kontrol)->format('H.i');
         $pasien = $jadwal->hewan->nama_lengkap;
         $dokter = $jadwal->dokter->nama_dokter;
-        $status = ucfirst(str_replace('_', ' ', $jadwal->status));
+        $status = ucfirst(str_replace('_', ' ', $jadwal->status_kontrol));
     @endphp
 
     <!-- Banner Verifikasi -->
@@ -58,7 +58,7 @@
                 <tr><td>Tanggal</td><td><strong>{{ $tanggal }}</strong></td></tr>
                 <tr><td>Jam</td><td><strong>{{ $jam }} WIB</strong></td></tr>
                 <tr><td>Dokter</td><td><strong>{{ $dokter }}</strong></td></tr>
-                <tr><td>Tujuan</td><td><strong>{{ $jadwal->alasan_kontrol }}</strong></td></tr>
+                <tr><td>Tujuan</td><td><strong>{{ $jadwal->alasan }}</strong></td></tr>
                 <tr>
                     <td>Kode reservasi</td>
                     <td><strong id="kode-reservasi-hasil">{{ $jadwal->kode_reservasi }}</strong></td>
@@ -86,7 +86,6 @@
             </div>
 
             @php
-                // Ganti dengan nomor WhatsApp admin klinik (awali 62)
                 $nomorKlinik = '6281234567891';
                 $pesanWa = "Halo Cherry Pet Clinic, saya {$jadwal->pemilik->nama_pemilik}. "
                     . "Saya ingin konfirmasi jadwal kontrol {$jadwal->hewan->nama_hewan} pada {$tanggal} pukul {$jam} WIB. "

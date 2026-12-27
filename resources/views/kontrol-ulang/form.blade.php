@@ -9,8 +9,8 @@
     if ($jamTerpilih && ! $daftarJam->contains($jamTerpilih)) {
         $daftarJam = $daftarJam->push($jamTerpilih)->sort();
     }
-    $aktif = fn ($jenis) => ! $jadwal->exists
-        || $jadwal->pengingats->where('jenis', $jenis)->where('status', '!=', 'dibatalkan')->isNotEmpty();
+    $aktif = fn ($saluran) => ! $jadwal->exists
+        || $jadwal->pengingats->where('saluran', $saluran)->where('status_kirim', '!=', 'dibatalkan')->isNotEmpty();
     $ingatH1 = $errors->any() ? (bool) old('ingat_h1') : $aktif('h_minus_1');
     $ingatHariH = $errors->any() ? (bool) old('ingat_hari_h') : $aktif('hari_h_pagi');
 @endphp
@@ -23,7 +23,7 @@
 </div>
 
 <form method="POST" class="fj-grid"
-      action="{{ url($jadwal->exists ? '/kontrol-ulang/' . $jadwal->id : '/kontrol-ulang') }}">
+      action="{{ url($jadwal->exists ? '/kontrol-ulang/' . $jadwal->id_kontrol : '/kontrol-ulang') }}">
     @csrf
     @if ($jadwal->exists)
         @method('PUT')
@@ -41,7 +41,7 @@
                 <option value="{{ $hewan->id_hewan }}"
                         data-hewan="{{ $hewan->nama_hewan }}"
                         data-pemilik="{{ $hewan->pemilik->nama_pemilik }}"
-                        @selected(old('hewan_id', $jadwal->hewan_id) == $hewan->id_hewan)>
+                        @selected(old('hewan_id', $jadwal->hewan?->id_hewan) == $hewan->id_hewan)>
                     {{ $hewan->nama_hewan }} · {{ $hewan->pemilik->nama_pemilik }}
                 </option>
             @endforeach
@@ -51,7 +51,7 @@
         <select name="dokter_id" id="dokter_id" required>
             <option value="">Pilih dokter</option>
             @foreach ($daftarDokter as $dokter)
-                <option value="{{ $dokter->id_dokter }}" @selected(old('dokter_id', $jadwal->dokter_id) == $dokter->id_dokter)>
+                <option value="{{ $dokter->id_dokter }}" @selected(old('dokter_id', $jadwal->id_dokter) == $dokter->id_dokter)>
                     {{ $dokter->nama_dokter }}
                 </option>
             @endforeach
@@ -59,10 +59,10 @@
 
         <div class="fj-dua">
             <div>
-                <label for="tanggal_kontrol">Tanggal kontrol <b>*</b></label>
-                <input type="date" name="tanggal_kontrol" id="tanggal_kontrol" required
+                <label for="tgl_kontrol">Tanggal kontrol <b>*</b></label>
+                <input type="date" name="tgl_kontrol" id="tgl_kontrol" required
                        min="{{ now()->addDay()->format('Y-m-d') }}"
-                       value="{{ old('tanggal_kontrol', $jadwal->tanggal_kontrol?->format('Y-m-d')) }}">
+                       value="{{ old('tgl_kontrol', $jadwal->tgl_kontrol?->format('Y-m-d')) }}">
             </div>
             <div>
                 <label for="jam_kontrol">Jam <b>*</b></label>
@@ -75,9 +75,9 @@
             </div>
         </div>
 
-        <label for="alasan_kontrol">Alasan kontrol <b>*</b></label>
-        <input type="text" name="alasan_kontrol" id="alasan_kontrol" maxlength="500" required
-               value="{{ old('alasan_kontrol', $jadwal->alasan_kontrol) }}">
+        <label for="alasan">Alasan kontrol <b>*</b></label>
+        <input type="text" name="alasan" id="alasan" maxlength="500" required
+               value="{{ old('alasan', $jadwal->alasan) }}">
 
         <h3>Pengingat otomatis</h3>
         <label class="fj-saklar">
@@ -148,7 +148,7 @@
 <script>
     (function () {
         const pasien = document.getElementById('hewan_id');
-        const tanggal = document.getElementById('tanggal_kontrol');
+        const tanggal = document.getElementById('tgl_kontrol');
         const jam = document.getElementById('jam_kontrol');
 
         function perbarui() {

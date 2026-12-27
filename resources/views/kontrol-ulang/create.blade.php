@@ -1,3 +1,4 @@
+{{-- MOCKUP: tidak dipakai. Controller render form.blade.php untuk create/edit. --}}
 @extends('layouts.admin')
 
 @section('judul', 'Atur Jadwal Kontrol')

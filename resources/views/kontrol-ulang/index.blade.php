@@ -38,87 +38,37 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Kopi</span>
-                            <span class="pet-owner">Ibu Lia</span>
+            @forelse ($hariIni as $item)
+                <tr>
+                    <td>
+                        <div class="pet-info">
+                            <div class="pet-avatar"><i data-lucide="user"></i></div>
+                            <div>
+                                <span class="pet-name">{{ $item->hewan->nama_hewan }}</span>
+                                <span class="pet-owner">{{ $item->pemilik->nama_pemilik }}</span>
+                            </div>
                         </div>
-                    </div>
-                </td>
-                <td><b>10.00</b></td>
-                <td>Cek hasil pengobatan kutu</td>
-                <td><span class="badge badge-gray">Belum datang</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Ibu Lia"
-                            data-nama-hewan="Kopi"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261111-001"
-                            data-waktu="hari ini jam 10.00"
-                            data-alasan="Cek hasil pengobatan kutu">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Nino</span>
-                            <span class="pet-owner">Pak Eko</span>
+                    </td>
+                    <td><b>{{ \Carbon\Carbon::parse($item->jam_kontrol)->format('H.i') }}</b></td>
+                    <td>{{ $item->alasan }}</td>
+                    <td><span class="badge badge-gray">{{ ucfirst(str_replace('_', ' ', $item->status_kontrol)) }}</span></td>
+                    <td style="text-align: right;">
+                        <div class="aksi-group">
+                            <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
+                                data-nama-pemilik="{{ $item->pemilik->nama_pemilik }}"
+                                data-nama-hewan="{{ $item->hewan->nama_hewan }}"
+                                data-nomor-hp="{{ $item->no_hp_pemilik }}"
+                                data-kode-reservasi="{{ $item->kode_reservasi }}"
+                                data-waktu="hari ini jam {{ \Carbon\Carbon::parse($item->jam_kontrol)->format('H.i') }}"
+                                data-alasan="{{ $item->alasan }}">
+                                <i data-lucide="phone"></i> Hubungi
+                            </button>
                         </div>
-                    </div>
-                </td>
-                <td><b>11.00</b></td>
-                <td>Suntik vaksin lanjutan</td>
-                <td><span class="badge badge-gray">Belum datang</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Pak Eko"
-                            data-nama-hewan="Nino"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261111-002"
-                            data-waktu="hari ini jam 11.00"
-                            data-alasan="Suntik vaksin lanjutan">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Tom</span>
-                            <span class="pet-owner">Ibu Yuni</span>
-                        </div>
-                    </div>
-                </td>
-                <td><b>13.00</b></td>
-                <td>Cek luka operasi</td>
-                <td><span class="badge badge-gray">Belum datang</span></td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Ibu Yuni"
-                            data-nama-hewan="Tom"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261111-003"
-                            data-waktu="hari ini jam 13.00"
-                            data-alasan="Cek luka operasi">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                    </div>
-                </td>
-            </tr>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="5">Tidak ada jadwal hari ini.</td></tr>
+            @endforelse
         </tbody>
     </table>
 </div>
@@ -136,161 +86,43 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Molly</span>
-                            <span class="pet-owner">Ibu Rina</span>
+            @forelse ($terlambat as $item)
+                <tr>
+                    <td>
+                        <div class="pet-info">
+                            <div class="pet-avatar"><i data-lucide="user"></i></div>
+                            <div>
+                                <span class="pet-name">{{ $item->hewan->nama_hewan }}</span>
+                                <span class="pet-owner">{{ $item->pemilik->nama_pemilik }}</span>
+                            </div>
                         </div>
-                    </div>
-                </td>
-                <td>30 Okt 2026</td>
-                <td><span class="badge badge-danger">Terlambat 12 hari</span></td>
-                <td>Belum pernah</td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Ibu Rina"
-                            data-nama-hewan="Molly"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261030-004"
-                            data-waktu="30 Okt 2026"
-                            data-terlambat="12 hari">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Molly" data-pemilik="Ibu Rina" data-tanggal="30 Okt 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Choco</span>
-                            <span class="pet-owner">Pak Dedi</span>
+                    </td>
+                    <td>{{ $item->tgl_kontrol->locale('id')->isoFormat('D MMM YYYY') }}</td>
+                    <td><span class="badge badge-danger">Terlambat {{ $item->hari_terlambat }} hari</span></td>
+                    <td>{{ $item->terakhir_dihubungi ? $item->terakhir_dihubungi->locale('id')->diffForHumans() : 'Belum pernah' }}</td>
+                    <td style="text-align: right;">
+                        <div class="aksi-group">
+                            <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
+                                data-nama-pemilik="{{ $item->pemilik->nama_pemilik }}"
+                                data-nama-hewan="{{ $item->hewan->nama_hewan }}"
+                                data-nomor-hp="{{ $item->no_hp_pemilik }}"
+                                data-kode-reservasi="{{ $item->kode_reservasi }}"
+                                data-waktu="{{ $item->tgl_kontrol->locale('id')->isoFormat('D MMM YYYY') }}"
+                                data-terlambat="{{ $item->hari_terlambat }} hari">
+                                <i data-lucide="phone"></i> Hubungi
+                            </button>
+                            <button class="btn-ubah" onclick="bukaModalUbah(this)"
+                                data-nama="{{ $item->hewan->nama_hewan }}"
+                                data-pemilik="{{ $item->pemilik->nama_pemilik }}"
+                                data-tanggal="{{ $item->tgl_kontrol->locale('id')->isoFormat('D MMM YYYY') }}">
+                                Ubah
+                            </button>
                         </div>
-                    </div>
-                </td>
-                <td>3 Nov 2026</td>
-                <td><span class="badge badge-danger">Terlambat 8 hari</span></td>
-                <td>Kemarin, tidak diangkat</td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Pak Dedi"
-                            data-nama-hewan="Choco"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261103-005"
-                            data-waktu="3 Nov 2026"
-                            data-terlambat="8 hari">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Choco" data-pemilik="Pak Dedi" data-tanggal="3 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Simba</span>
-                            <span class="pet-owner">Ibu Wati</span>
-                        </div>
-                    </div>
-                </td>
-                <td>5 Nov 2026</td>
-                <td><span class="badge badge-danger">Terlambat 6 hari</span></td>
-                <td>Belum pernah</td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Ibu Wati"
-                            data-nama-hewan="Simba"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261105-006"
-                            data-waktu="5 Nov 2026"
-                            data-terlambat="6 hari">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Simba" data-pemilik="Ibu Wati" data-tanggal="5 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Luna</span>
-                            <span class="pet-owner">Pak Budi</span>
-                        </div>
-                    </div>
-                </td>
-                <td>6 Nov 2026</td>
-                <td><span class="badge badge-danger">Terlambat 5 hari</span></td>
-                <td>Belum pernah</td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Pak Budi"
-                            data-nama-hewan="Luna"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261106-007"
-                            data-waktu="6 Nov 2026"
-                            data-terlambat="5 hari">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Luna" data-pemilik="Pak Budi" data-tanggal="6 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="pet-info">
-                        <div class="pet-avatar"><i data-lucide="user"></i></div>
-                        <div>
-                            <span class="pet-name">Bruno</span>
-                            <span class="pet-owner">Ibu Ani</span>
-                        </div>
-                    </div>
-                </td>
-                <td>8 Nov 2026</td>
-                <td><span class="badge badge-danger">Terlambat 3 hari</span></td>
-                <td>Belum pernah</td>
-                <td style="text-align: right;">
-                    <div class="aksi-group">
-                        <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
-                            data-nama-pemilik="Ibu Ani"
-                            data-nama-hewan="Bruno"
-                            data-nomor-hp="085722050591"
-                            data-kode-reservasi="RES-20261108-008"
-                            data-waktu="8 Nov 2026"
-                            data-terlambat="3 hari">
-                            <i data-lucide="phone"></i> Hubungi
-                        </button>
-                        <button class="btn-ubah" onclick="bukaModalUbah(this)"
-                            data-nama="Bruno" data-pemilik="Ibu Ani" data-tanggal="8 Nov 2026">
-                            Ubah
-                        </button>
-                    </div>
-                </td>
-            </tr>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="5">Tidak ada jadwal terlambat.</td></tr>
+            @endforelse
         </tbody>
     </table>
 </div>
@@ -314,7 +146,7 @@
         </thead>
         <tbody>
             @forelse ($mendatang as $item)
-                @php $pengingat = $item->pengingats->sortByDesc('id')->first(); @endphp
+                @php $pengingat = $item->pengingats->sortByDesc('id_pengingat')->first(); @endphp
                 <tr>
                     <td>
                         <div class="pet-info">
@@ -327,17 +159,17 @@
                     </td>
                     <td>{{ $item->tanggal_formatted }}</td>
                     <td>{{ \Carbon\Carbon::parse($item->jam_kontrol)->format('H.i') }}</td>
-                    <td>{{ $item->alasan_kontrol }}</td>
+                    <td>{{ $item->alasan }}</td>
                     <td>
-                        <span class="badge {{ $pengingat?->status === 'terkirim' ? 'badge-success' : 'badge-gray' }}">
-                            {{ $pengingat ? 'Pengingat ' . $pengingat->status : 'Belum ada pengingat' }}
+                        <span class="badge {{ $pengingat?->status_kirim === 'terkirim' ? 'badge-success' : 'badge-gray' }}">
+                            {{ $pengingat ? 'Pengingat ' . $pengingat->status_kirim : 'Belum ada pengingat' }}
                         </span>
                     </td>
                     <td style="text-align: right;">
                         <div class="aksi-group">
-                            <a href="{{ url('/kontrol-ulang/' . $item->id . '/edit') }}"
+                            <a href="{{ url('/kontrol-ulang/' . $item->id_kontrol . '/edit') }}"
                                class="btn-ubah" style="text-decoration: none;">Ubah</a>
-                            <form method="POST" action="{{ url('/kontrol-ulang/' . $item->id) }}"
+                            <form method="POST" action="{{ url('/kontrol-ulang/' . $item->id_kontrol) }}"
                                   onsubmit="return confirm('Hapus jadwal ini?')">
                                 @csrf
                                 @method('DELETE')
@@ -366,7 +198,7 @@
 
 <script>
     const descriptions = {
-        'hari_ini': 'Pasien yang dijadwalkan kontrol hari ini, Rabu 11 November',
+        'hari_ini': 'Pasien yang dijadwalkan kontrol hari ini',
         'terlambat': 'Pasien yang sudah lewat jadwal kontrol. Hubungi lewat WhatsApp atau telepon',
         'mendatang': 'Jadwal kontrol yang akan datang'
     };
@@ -400,7 +232,6 @@
         document.getElementById('nomor-wa').textContent = nomor;
         document.getElementById('kode-reservasi-modal').textContent = kode;
 
-        // Pesan otomatis menyesuaikan jenis tab
         let pesan;
         if (terlambat) {
             pesan = 'Halo ' + pemilik + ', ' + hewan + ' sudah terlambat ' + terlambat +
@@ -466,7 +297,7 @@
     }
 
     // =========================================
-    // MODAL SUKSES GENERIK (BARU)
+    // MODAL SUKSES GENERIK
     // =========================================
     function tutupModalSukses() {
         document.getElementById('modal-sukses').style.display = 'none';
@@ -488,25 +319,22 @@
         if (tabMendatang) switchTab('mendatang', tabMendatang);
     }
 
-    // Tutup modal saat klik di luar
     document.addEventListener('click', function(e) {
         const modalHubungi = document.getElementById('modal-hubungi');
         const modalUbah = document.getElementById('modal-ubah');
         const modalSuksesUbah = document.getElementById('modal-sukses-ubah');
         const modalSukses = document.getElementById('modal-sukses');
-        
+
         if (e.target === modalHubungi) tutupModalHubungi();
         if (e.target === modalUbah) tutupModalUbah();
         if (e.target === modalSuksesUbah) tutupSemuaModal();
         if (e.target === modalSukses) tutupModalSukses();
     });
 
-    // Tutup modal dengan tombol Escape
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') tutupSemuaModal();
     });
 
-    // Render ikon saat halaman pertama kali load
     if (typeof lucide !== 'undefined') lucide.createIcons();
 </script>
 @endsection
