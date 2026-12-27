@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Hewan extends Model
 {
     protected $table = 'hewan';
     protected $primaryKey = 'id_hewan';
+    public $incrementing = true;
+    protected $keyType = 'int';
 
     protected $fillable = [
         'id_pemilik',
@@ -19,13 +23,25 @@ class Hewan extends Model
         'tgl_lahir',
     ];
 
-    public function pemilik()
+    protected static function booted(): void
+    {
+        static::creating(function (Hewan $hewan) {
+            $hewan->no_rekam_medis ??= 'RM-' . strtoupper(Str::random(6));
+        });
+    }
+
+    public function pemilik(): BelongsTo
     {
         return $this->belongsTo(Pemilik::class, 'id_pemilik', 'id_pemilik');
     }
 
-    public function pendaftaran()
+    public function getNamaAttribute(): string
     {
-        return $this->hasMany(Pendaftaran::class, 'id_hewan', 'id_hewan');
+        return $this->nama_hewan;
+    }
+
+    public function getNamaLengkapAttribute(): string
+    {
+        return $this->nama_hewan . ' (' . ucfirst($this->jenis) . ' ' . ucfirst($this->ras ?? '') . ')';
     }
 }
