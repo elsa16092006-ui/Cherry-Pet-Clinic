@@ -89,34 +89,4 @@ class HewanController extends Controller
         return redirect()->route('hewan.index')
                          ->with('success', 'Data hewan berhasil dihapus!');
     }
-
-    // --- BAGIAN REST API (GET ONLY) ---
-
-    public function apiIndex()
-    {
-        $data = Hewan::with('pemilik')->get();
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Daftar seluruh data hewan',
-            'data'    => $data
-        ], 200);
-    }
-
-    public function apiShow($id)
-    {
-        $data = Hewan::with(['pemilik', 'pendaftaran'])->find($id);
-
-        if (!$data) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Data hewan tidak ditemukan'
-            ], 404);
-        }
-
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Detail data hewan',
-            'data'    => $data
-        ], 200);
-    }
 }

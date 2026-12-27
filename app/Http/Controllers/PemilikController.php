@@ -73,34 +73,4 @@ class PemilikController extends Controller
         return redirect()->route('pemilik.index')
                          ->with('success', 'Data pemilik berhasil dihapus!');
     }
-
-    // --- BAGIAN REST API (GET ONLY) ---
-
-    public function apiIndex()
-    {
-        $data = Pemilik::with('hewan')->get();
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Daftar seluruh pemilik hewan',
-            'data'    => $data
-        ], 200);
-    }
-
-    public function apiShow($id)
-    {
-        $data = Pemilik::with('hewan')->find($id);
-
-        if (!$data) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Data pemilik tidak ditemukan'
-            ], 404);
-        }
-
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Detail pemilik hewan',
-            'data'    => $data
-        ], 200);
-    }
 }

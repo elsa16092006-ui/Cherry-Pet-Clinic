@@ -23,7 +23,7 @@ class PendaftaranController extends Controller
 
         if ($tab === 'selesai') {
             $query->where(function ($qs) {
-                $qs->whereIn('status', ['Selesai', 'Ditolak'])
+                $qs->where('status', 'Selesai')
                    ->orWhereHas('antrian', function ($qa) {
                        $qa->where('status_antrean', 'Selesai');
                    });
@@ -180,7 +180,7 @@ class PendaftaranController extends Controller
         ]);
 
         return redirect()->route('pendaftaran.index', ['tab' => 'selesai'])
-                         ->with('success', 'Pendaftaran telah ditolak dan dipindahkan ke tab Selesai.');
+                         ->with('success', 'Pendaftaran telah ditolak.');
     }
 
     public function edit(Pendaftaran $pendaftaran)
@@ -232,33 +232,6 @@ class PendaftaranController extends Controller
         })->count();
 
         return 'A-' . str_pad($jumlahHariIni + 1, 3, '0', STR_PAD_LEFT);
-    }
-
-    public function apiIndex()
-    {
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Daftar seluruh pendaftaran',
-            'data'    => Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])->get(),
-        ], 200);
-    }
-
-    public function apiShow($id)
-    {
-        $data = Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])->find($id);
-
-        if (!$data) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Data pendaftaran tidak ditemukan',
-            ], 404);
-        }
-
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Detail pendaftaran',
-            'data'    => $data,
-        ], 200);
     }
         public function formReservasi()
     {
