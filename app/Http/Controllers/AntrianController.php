@@ -42,19 +42,6 @@ class AntrianController extends Controller
                          ->with('success', 'Data antrean berhasil dihapus.');
     }
 
-    // --- BAGIAN REST API (GET ONLY) ---
-
-    public function apiIndex()
-    {
-        $data = Antrian::with(['pendaftaran.hewan.pemilik', 'pendaftaran.dokter', 'pendaftaran.layanan'])->get();
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Daftar seluruh antrean',
-            'data'    => $data
-        ], 200);
-    }
-
-    
     public function lanjutkan(Antrian $antrian)
 {
     $status = strtolower(trim((string) $antrian->status_antrean));
