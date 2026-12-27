@@ -18,14 +18,8 @@ class Pemeriksaan extends Model
     protected $keyType = 'int';
 
     protected $fillable = [
-        'id_antrean',
-        'nomor_rekam_medis',
-        'diagnosis',
-        'catatan',
-        'waktu_selesai',
-        'perlu_kontrol',
-        'interval_kontrol_hari',
-        'status',
+        'id_antrean', 'nomor_rekam_medis', 'diagnosis', 'catatan',
+        'waktu_selesai', 'perlu_kontrol', 'interval_kontrol_hari', 'status',
     ];
 
     protected $casts = [
@@ -54,14 +48,14 @@ class Pemeriksaan extends Model
         return $this->hasMany(KontrolUlang::class, 'id_pemeriksaan', 'id_pemeriksaan');
     }
 
-    // ===== ACCESSOR: Akses hewan & pemilik lewat antrean =====
-     public function getHewanAttribute()
+    // ===== ACCESSOR: lewat antrian → pendaftaran → hewan =====
+    public function getHewanAttribute()
     {
-        return $this->antrean?->hewan;
+        return $this->antrean?->pendaftaran?->hewan;
     }
 
     public function getPemilikAttribute()
     {
-        return $this->antrean?->hewan?->pemilik;
+        return $this->antrean?->pendaftaran?->hewan?->pemilik;
     }
 }
