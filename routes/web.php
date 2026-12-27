@@ -28,6 +28,26 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+        // ===== Modul 2: Pemilik, Hewan, Pendaftaran, Antrian =====
+    Route::get('beranda-klinik', [PendaftaranController::class, 'index'])->name('modul2.beranda');
+
+    Route::resource('pemilik', PemilikController::class);
+    Route::resource('hewan', HewanController::class);
+
+    Route::get('pendaftaran/{pendaftaran}/periksa', [PendaftaranController::class, 'periksa'])->name('pendaftaran.periksa');
+    Route::post('pendaftaran/{pendaftaran}/terima', [PendaftaranController::class, 'terima'])->name('pendaftaran.terima');
+    Route::post('pendaftaran/{pendaftaran}/tolak', [PendaftaranController::class, 'tolak'])->name('pendaftaran.tolak');
+    Route::resource('pendaftaran', PendaftaranController::class);
+
+    Route::get('/reservasi', [PendaftaranController::class, 'formReservasi'])->name('reservasi.create');
+    Route::post('/reservasi', [PendaftaranController::class, 'simpanReservasi'])->name('reservasi.store');
+    Route::get('/reservasi/cek-data', [PendaftaranController::class, 'cekDataPasien'])->name('reservasi.cekData');
+
+
+    Route::patch('antrian/{antrian}/status', [AntrianController::class, 'updateStatus'])->name('antrian.updateStatus');
+    Route::resource('antrian', AntrianController::class)->only(['index', 'destroy']);
+    Route::patch('/antrian/{antrian}/lanjutkan', [AntrianController::class, 'lanjutkan'])
+        ->name('antrian.lanjutkan');
 
  // ===== KONTROL ULANG - ADMIN =====
     Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index'])->name('kontrol.index');
