@@ -2,308 +2,208 @@
 
 namespace Database\Seeders;
 
+use App\Models\Antrian;
 use App\Models\Dokter;
-use App\Models\JadwalPraktik;
-use App\Models\Layanan;
-use App\Models\Pemilik;
 use App\Models\Hewan;
 use App\Models\KontrolUlang;
-use App\Models\Pengingat;
+use App\Models\Layanan;
 use App\Models\LogTindakLanjut;
-use App\Models\PermintaanJadwalUlang;
-use Illuminate\Database\Seeder;
+use App\Models\Pendaftaran;
+use App\Models\Pemilik;
+use App\Models\Pemeriksaan;
+use App\Models\Pengingat;
+use App\Models\Staff;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class KontrolUlangSeeder extends Seeder
 {
-    private int $urutanHewan = 0;
-
-    public function run()
+    public function run(): void
     {
-        // ===== MATIKAN FOREIGN KEY CHECK =====
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-        // Truncate semua tabel modul kontrol ulang (urutan: anak → induk)
-        LogTindakLanjut::truncate();
-        PermintaanJadwalUlang::truncate();
-        Pengingat::truncate();
-        KontrolUlang::truncate();
-        Hewan::truncate();
-        Pemilik::truncate();
-
-        // ===== NYALAKAN KEMBALI =====
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
         $today = Carbon::today();
 
-        // ===== DOKTER =====
-        // Kalau data landing page masih kosong, isi lewat LandingSeeder (cukup sekali)
-        if (Layanan::count() === 0 && JadwalPraktik::count() === 0) {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-            Dokter::truncate(); // buang dokter contoh yang belum punya jadwal
-            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
-            $this->call(LandingSeeder::class);
-        }
-
-        // Pakai dokter yang sudah ada, buat baru hanya kalau belum ada
-        $drEndah = Dokter::firstOrCreate(['nama_dokter' => 'Drh. Endah'], ['spesialisasi' => 'Dokter Hewan']);
+        // ===== 1. MASTER DATA (FirstOrCreate - AMAN, TIDAK MENGHAPUS DATA TEMAN) =====
+        $drEndah    = Dokter::firstOrCreate(['nama_dokter' => 'Drh. Endah'],    ['spesialisasi' => 'Dokter Hewan']);
         $drYosephin = Dokter::firstOrCreate(['nama_dokter' => 'Drh. Yosephin'], ['spesialisasi' => 'Dokter Hewan']);
 
-        // ========================================
-        // TAB HARI INI (3 data) - 001, 002, 003
-        // ========================================
+        $admin = Staff::firstOrCreate(
+            ['email' => 'admin@cherrypetclinic.com'],
+            [
+                'nama_staff' => 'Admin Klinik',
+                'password_hash' => bcrypt('password123'),
+                'role' => 'admin',
+                'email_terverifikasi' => 1,
+            ]
+        );
 
-        // 1. Kopi - Ibu Lia
-        $ibuLia = Pemilik::create(['nama_pemilik' => 'Ibu Lia', 'no_hp' => '085722050591']);
-        $kopi = $this->buatHewan('Kopi', $ibuLia, 'Kucing', 'Domestik');
-
-        KontrolUlang::create([
-            'hewan_id' => $kopi->id_hewan,
-            'pemilik_id' => $ibuLia->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today,
-            'jam_kontrol' => '10:00',
-            'alasan_kontrol' => 'Cek hasil pengobatan kutu',
-            'status' => 'belum_datang',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261111-001',
+        $layanan = Layanan::first() ?? Layanan::create([
+            'nama_layanan' => 'Pemeriksaan Umum',
+            'deskripsi' => 'Konsultasi kesehatan hewan',
+            'harga' => 50000
         ]);
 
-        // 2. Nino - Pak Eko
-        $pakEko = Pemilik::create(['nama_pemilik' => 'Pak Eko', 'no_hp' => '085722050591']);
-        $nino = $this->buatHewan('Nino', $pakEko, 'Kucing', 'Domestik');
+        // ===== 2. TRUNCATE HANYA TABEL MODUL KONTROL ULANG =====
+        // ⚠️ JANGAN truncate Hewan/Pemilik/Dokter/Pendaftaran - itu punya teman!
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        LogTindakLanjut::truncate();
+        Pengingat::truncate();
+        KontrolUlang::truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        KontrolUlang::create([
-            'hewan_id' => $nino->id_hewan,
-            'pemilik_id' => $pakEko->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today,
-            'jam_kontrol' => '11:00',
-            'alasan_kontrol' => 'Suntik vaksin lanjutan',
-            'status' => 'belum_datang',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261111-002',
-        ]);
+        // ===== 3. DATA HEWAN + PEMILIK + RANTAI PENDAFTARAN =====
+        $dataHewan = [
+            ['nama' => 'Kopi',  'pemilik' => 'Ibu Lia',   'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Nino',  'pemilik' => 'Pak Eko',   'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Tom',   'pemilik' => 'Ibu Yuni',  'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Molly', 'pemilik' => 'Ibu Rina',  'jenis' => 'Kucing', 'ras' => 'Persia'],
+            ['nama' => 'Choco', 'pemilik' => 'Pak Dedi',  'jenis' => 'Anjing', 'ras' => 'Domestik'],
+            ['nama' => 'Simba', 'pemilik' => 'Ibu Wati',  'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Luna',  'pemilik' => 'Pak Budi',  'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Bruno', 'pemilik' => 'Ibu Ani',   'jenis' => 'Anjing', 'ras' => 'Domestik'],
+            ['nama' => 'Rio',   'pemilik' => 'Pak Andi',  'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Cleo',  'pemilik' => 'Ibu Ratna', 'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Daisy', 'pemilik' => 'Pak Rudi',  'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Oscar', 'pemilik' => 'Ibu Fitri', 'jenis' => 'Kucing', 'ras' => 'Domestik'],
+            ['nama' => 'Mochi', 'pemilik' => 'Ibu Sari',  'jenis' => 'Kucing', 'ras' => 'Persia'],
+        ];
 
-        // 3. Tom - Ibu Yuni
-        $ibuYuni = Pemilik::create(['nama_pemilik' => 'Ibu Yuni', 'no_hp' => '085722050591']);
-        $tom = $this->buatHewan('Tom', $ibuYuni, 'Kucing', 'Domestik');
+        $pemeriksaanList = [];
+        $hpPemilik = '6285722050591';
 
-        KontrolUlang::create([
-            'hewan_id' => $tom->id_hewan,
-            'pemilik_id' => $ibuYuni->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today,
-            'jam_kontrol' => '13:00',
-            'alasan_kontrol' => 'Cek luka operasi',
-            'status' => 'belum_datang',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261111-003',
-        ]);
+        foreach ($dataHewan as $i => $d) {
+            // A. Pemilik & Hewan
+            $pemilik = Pemilik::firstOrCreate(
+                ['nama_pemilik' => $d['pemilik']],
+                ['no_hp' => '085722050591']
+            );
+            
+            $hewan = Hewan::firstOrCreate(
+                ['nama_hewan' => $d['nama'], 'id_pemilik' => $pemilik->id_pemilik],
+                [
+                    'jenis' => $d['jenis'], 'ras' => $d['ras'],
+                    'jenis_kelamin' => 'L', 'tgl_lahir' => '2024-01-01'
+                ]
+            );
 
-        // ========================================
-        // TAB TERLAMBAT (5 data) - 004, 005, 006, 007, 008
-        // ========================================
+            // B. Pendaftaran (Gunakan kode_reservasi sebagai kunci unik)
+            $kodeDaftar = 'KU-' . str_pad($i + 1, 3, '0', STR_PAD_LEFT);
+            $pendaftaran = Pendaftaran::firstOrCreate(
+                ['kode_reservasi' => $kodeDaftar],
+                [
+                    'id_hewan' => $hewan->id_hewan,
+                    'id_dokter' => $drEndah->id_dokter,
+                    'id_layanan' => $layanan->id_layanan,
+                    'id_staff' => $admin->id_staff,
+                    'tgl_kunjungan' => $today->copy()->subDays(30)->format('Y-m-d'),
+                    'jam_kunjungan' => '09:00:00',
+                    'keluhan' => 'Kontrol rutin',
+                    'sumber' => 'admin',
+                    'status' => 'selesai',
+                ]
+            );
 
-        // 4. Molly - Ibu Rina (12 hari terlambat)
-        $ibuRina = Pemilik::create(['nama_pemilik' => 'Ibu Rina', 'no_hp' => '085722050591']);
-        $molly = $this->buatHewan('Molly', $ibuRina, 'Kucing', 'Persia');
+            // C. Antrian
+            $antrean = Antrian::firstOrCreate(
+                ['id_pendaftaran' => $pendaftaran->id_pendaftaran],
+                [
+                    'nomor_antrean' => 'A' . str_pad($i + 1, 2, '0', STR_PAD_LEFT),
+                    'status_antrean' => 'selesai'
+                ]
+            );
 
-        KontrolUlang::create([
-            'hewan_id' => $molly->id_hewan,
-            'pemilik_id' => $ibuRina->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->subDays(12),
-            'jam_kontrol' => '10:30',
-            'alasan_kontrol' => 'Evaluasi pascabedah dan lepas jahitan',
-            'status' => 'terlambat',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261030-004',
-        ]);
+            // D. Pemeriksaan
+            $pemeriksaan = Pemeriksaan::firstOrCreate(
+                ['id_antrean' => $antrean->id_antrean],
+                [
+                    'nomor_rekam_medis' => 'RM-' . str_pad($i + 1, 4, '0', STR_PAD_LEFT),
+                    'diagnosis' => 'Kondisi stabil',
+                    'catatan' => 'Perlu kontrol ulang',
+                    'waktu_selesai' => $today->copy()->subDays(30)->setTime(10, 0),
+                    'perlu_kontrol' => true,
+                    'interval_kontrol_hari' => 14,
+                    'status' => 'selesai',
+                ]
+            );
 
-        // 5. Choco - Pak Dedi (8 hari terlambat)
-        $pakDedi = Pemilik::create(['nama_pemilik' => 'Pak Dedi', 'no_hp' => '085722050591']);
-        $choco = $this->buatHewan('Choco', $pakDedi, 'Anjing', 'Domestik');
+            $pemeriksaanList[$d['nama']] = $pemeriksaan;
+        }
 
-        $chocoJadwal = KontrolUlang::create([
-            'hewan_id' => $choco->id_hewan,
-            'pemilik_id' => $pakDedi->id_pemilik,
-            'dokter_id' => $drYosephin->id_dokter,
-            'tanggal_kontrol' => $today->copy()->subDays(8),
-            'jam_kontrol' => '10:30',
-            'alasan_kontrol' => 'Suntik vaksin lanjutan',
-            'status' => 'terlambat',
-            'no_hp_pemilik' => '6285722050591',
-            'terakhir_dihubungi' => $today->copy()->subDay(),
-            'kode_reservasi' => 'RES-20261103-005',
-        ]);
+        // ===== 4. KONTROL ULANG (13 Data) =====
+        $jadwalKontrol = [
+            // HARI INI
+            ['nama' => 'Kopi',  'dokter' => $drEndah,    'tgl' => $today,                'jam' => '10:00:00', 'alasan' => 'Cek hasil pengobatan kutu',                 'status' => 'belum_datang', 'kode' => 'RES-20261111-001'],
+            ['nama' => 'Nino',  'dokter' => $drEndah,    'tgl' => $today,                'jam' => '11:00:00', 'alasan' => 'Suntik vaksin lanjutan',                   'status' => 'belum_datang', 'kode' => 'RES-20261111-002'],
+            ['nama' => 'Tom',   'dokter' => $drEndah,    'tgl' => $today,                'jam' => '13:00:00', 'alasan' => 'Cek luka operasi',                         'status' => 'belum_datang', 'kode' => 'RES-20261111-003'],
+            // TERLAMBAT
+            ['nama' => 'Molly', 'dokter' => $drEndah,    'tgl' => $today->copy()->subDays(12), 'jam' => '10:30:00', 'alasan' => 'Evaluasi pascabedah dan lepas jahitan', 'status' => 'terlambat',  'kode' => 'RES-20261030-004'],
+            ['nama' => 'Choco', 'dokter' => $drYosephin, 'tgl' => $today->copy()->subDays(8),  'jam' => '10:30:00', 'alasan' => 'Suntik vaksin lanjutan',               'status' => 'terlambat',  'kode' => 'RES-20261103-005', 'hubungi' => $today->copy()->subDay()],
+            ['nama' => 'Simba', 'dokter' => $drEndah,    'tgl' => $today->copy()->subDays(6),  'jam' => '14:00:00', 'alasan' => 'Kontrol rutin',                        'status' => 'terlambat',  'kode' => 'RES-20261105-006'],
+            ['nama' => 'Luna',  'dokter' => $drEndah,    'tgl' => $today->copy()->subDays(5),  'jam' => '10:00:00', 'alasan' => 'Kontrol rutin',                        'status' => 'terlambat',  'kode' => 'RES-20261106-007'],
+            ['nama' => 'Bruno', 'dokter' => $drEndah,    'tgl' => $today->copy()->subDays(3),  'jam' => '11:00:00', 'alasan' => 'Kontrol rutin',                        'status' => 'terlambat',  'kode' => 'RES-20261108-008'],
+            // MENDATANG
+            ['nama' => 'Rio',   'dokter' => $drEndah,    'tgl' => $today->copy()->addDay(),    'jam' => '09:00:00', 'alasan' => 'Cek hasil pengobatan',                 'status' => 'terjadwal',  'kode' => 'RES-20261112-009'],
+            ['nama' => 'Cleo',  'dokter' => $drEndah,    'tgl' => $today->copy()->addDays(2),  'jam' => '10:30:00', 'alasan' => 'Suntik vaksin lanjutan',               'status' => 'terjadwal',  'kode' => 'RES-20261113-010'],
+            ['nama' => 'Daisy', 'dokter' => $drEndah,    'tgl' => $today->copy()->addDays(3),  'jam' => '09:30:00', 'alasan' => 'Cek luka operasi',                     'status' => 'terjadwal',  'kode' => 'RES-20261114-011'],
+            ['nama' => 'Oscar', 'dokter' => $drEndah,    'tgl' => $today->copy()->addDays(4),  'jam' => '13:00:00', 'alasan' => 'Cek hasil lab',                        'status' => 'terjadwal',  'kode' => 'RES-20261116-012'],
+            ['nama' => 'Mochi', 'dokter' => $drEndah,    'tgl' => $today->copy()->addDays(5),  'jam' => '10:30:00', 'alasan' => 'Evaluasi pascabedah dan lepas jahitan', 'status' => 'terjadwal',  'kode' => 'RES-20261117-013'],
+        ];
 
-        LogTindakLanjut::create([
-            'kontrol_ulang_id' => $chocoJadwal->getKey(),
-            'jenis_tindakan' => 'hubungi_whatsapp',
-            'hasil_kontak' => 'tidak_diangkat',
-            'catatan' => 'Halo Pak Dedi, Choco dijadwalkan kontrol...',
-            'petugas' => 'Admin',
-        ]);
+        $kontrolList = [];
+        foreach ($jadwalKontrol as $j) {
+            $kontrolList[$j['nama']] = KontrolUlang::create([
+                'id_pemeriksaan'    => $pemeriksaanList[$j['nama']]->id_pemeriksaan,
+                'id_dokter'         => $j['dokter']->id_dokter,
+                'id_staff'          => $admin->id_staff,
+                'tgl_kontrol'       => $j['tgl'],
+                'jam_kontrol'       => $j['jam'],
+                'alasan'            => $j['alasan'],
+                'status_kontrol'    => $j['status'],
+                'no_hp_pemilik'     => $hpPemilik,
+                'kode_reservasi'    => $j['kode'],
+                'sumber'            => 'admin',
+                'terakhir_dihubungi'=> $j['hubungi'] ?? null,
+            ]);
+        }
 
-        // 6. Simba - Ibu Wati (6 hari terlambat)
-        $ibuWati = Pemilik::create(['nama_pemilik' => 'Ibu Wati', 'no_hp' => '085722050591']);
-        $simba = $this->buatHewan('Simba', $ibuWati, 'Kucing', 'Domestik');
-
-        KontrolUlang::create([
-            'hewan_id' => $simba->id_hewan,
-            'pemilik_id' => $ibuWati->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->subDays(6),
-            'jam_kontrol' => '14:00',
-            'alasan_kontrol' => 'Kontrol rutin',
-            'status' => 'terlambat',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261105-006',
-        ]);
-
-        // 7. Luna - Pak Budi (5 hari terlambat)
-        $pakBudi = Pemilik::create(['nama_pemilik' => 'Pak Budi', 'no_hp' => '085722050591']);
-        $luna = $this->buatHewan('Luna', $pakBudi, 'Kucing', 'Domestik');
-
-        KontrolUlang::create([
-            'hewan_id' => $luna->id_hewan,
-            'pemilik_id' => $pakBudi->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->subDays(5),
-            'jam_kontrol' => '10:00',
-            'alasan_kontrol' => 'Kontrol rutin',
-            'status' => 'terlambat',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261106-007',
-        ]);
-
-        // 8. Bruno - Ibu Ani (3 hari terlambat)
-        $ibuAni = Pemilik::create(['nama_pemilik' => 'Ibu Ani', 'no_hp' => '085722050591']);
-        $bruno = $this->buatHewan('Bruno', $ibuAni, 'Anjing', 'Domestik');
-
-        KontrolUlang::create([
-            'hewan_id' => $bruno->id_hewan,
-            'pemilik_id' => $ibuAni->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->subDays(3),
-            'jam_kontrol' => '11:00',
-            'alasan_kontrol' => 'Kontrol rutin',
-            'status' => 'terlambat',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261108-008',
-        ]);
-
-        // ========================================
-        // TAB MENDATANG (5 data) - 009, 010, 011, 012, 013
-        // ========================================
-
-        // 9. Rio - Pak Andi (1 hari lagi)
-        $pakAndi = Pemilik::create(['nama_pemilik' => 'Pak Andi', 'no_hp' => '085722050591']);
-        $rio = $this->buatHewan('Rio', $pakAndi, 'Kucing', 'Domestik');
-
-        $rioJadwal = KontrolUlang::create([
-            'hewan_id' => $rio->id_hewan,
-            'pemilik_id' => $pakAndi->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->addDay(),
-            'jam_kontrol' => '09:00',
-            'alasan_kontrol' => 'Cek hasil pengobatan',
-            'status' => 'terjadwal',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261112-009',
+        // ===== 5. PENGINGAT =====
+        Pengingat::create([
+            'id_kontrol' => $kontrolList['Rio']->id_kontrol,
+            'saluran' => 'whatsapp',
+            'jadwal_kirim' => $today->copy()->subDay()->setTime(9, 0),
+            'status_kirim' => 'terkirim',
+            'isi_pesan' => 'Halo Pak Andi, Rio dijadwalkan kontrol besok.',
+            'waktu_terkirim' => $today->copy()->subDay()->setTime(9, 0),
+            'jumlah_retry' => 0,
         ]);
 
         Pengingat::create([
-            'kontrol_ulang_id' => $rioJadwal->getKey(),
-            'jenis' => 'h_minus_1',
-            'status' => 'terkirim',
-            'isi_pesan' => 'Halo Pak Andi, Rio dijadwalkan kontrol besok.',
+            'id_kontrol' => $kontrolList['Cleo']->id_kontrol,
+            'saluran' => 'whatsapp',
+            'jadwal_kirim' => $today->copy()->addDay()->setTime(9, 0),
+            'status_kirim' => 'terjadwal',
+            'isi_pesan' => 'Halo Ibu Ratna, Cleo dijadwalkan kontrol besok.',
+            'jumlah_retry' => 0,
         ]);
 
-        // 10. Cleo - Ibu Ratna (2 hari lagi)
-        $ibuRatna = Pemilik::create(['nama_pemilik' => 'Ibu Ratna', 'no_hp' => '085722050591']);
-        $cleo = $this->buatHewan('Cleo', $ibuRatna, 'Kucing', 'Domestik');
-
-        KontrolUlang::create([
-            'hewan_id' => $cleo->id_hewan,
-            'pemilik_id' => $ibuRatna->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->addDays(2),
-            'jam_kontrol' => '10:30',
-            'alasan_kontrol' => 'Suntik vaksin lanjutan',
-            'status' => 'terjadwal',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261113-010',
+        Pengingat::create([
+            'id_kontrol' => $kontrolList['Daisy']->id_kontrol,
+            'saluran' => 'whatsapp',
+            'jadwal_kirim' => $today->copy()->addDays(2)->setTime(9, 0),
+            'status_kirim' => 'terjadwal',
+            'isi_pesan' => 'Halo Pak Rudi, Daisy dijadwalkan kontrol besok.',
+            'jumlah_retry' => 0,
         ]);
 
-        // 11. Daisy - Pak Rudi (3 hari lagi)
-        $pakRudi = Pemilik::create(['nama_pemilik' => 'Pak Rudi', 'no_hp' => '085722050591']);
-        $daisy = $this->buatHewan('Daisy', $pakRudi, 'Kucing', 'Domestik');
-
-        KontrolUlang::create([
-            'hewan_id' => $daisy->id_hewan,
-            'pemilik_id' => $pakRudi->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->addDays(3),
-            'jam_kontrol' => '09:30',
-            'alasan_kontrol' => 'Cek luka operasi',
-            'status' => 'terjadwal',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261114-011',
-        ]);
-
-        // 12. Oscar - Ibu Fitri (4 hari lagi)
-        $ibuFitri = Pemilik::create(['nama_pemilik' => 'Ibu Fitri', 'no_hp' => '085722050591']);
-        $oscar = $this->buatHewan('Oscar', $ibuFitri, 'Kucing', 'Domestik');
-
-        KontrolUlang::create([
-            'hewan_id' => $oscar->id_hewan,
-            'pemilik_id' => $ibuFitri->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->addDays(4),
-            'jam_kontrol' => '13:00',
-            'alasan_kontrol' => 'Cek hasil lab',
-            'status' => 'terjadwal',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261116-012',
-        ]);
-
-        // 13. Mochi - Ibu Sari (5 hari lagi)
-        $ibuSari = Pemilik::create(['nama_pemilik' => 'Ibu Sari', 'no_hp' => '085722050591']);
-        $mochi = $this->buatHewan('Mochi', $ibuSari, 'Kucing', 'Persia');
-
-        KontrolUlang::create([
-            'hewan_id' => $mochi->id_hewan,
-            'pemilik_id' => $ibuSari->id_pemilik,
-            'dokter_id' => $drEndah->id_dokter,
-            'tanggal_kontrol' => $today->copy()->addDays(5),
-            'jam_kontrol' => '10:30',
-            'alasan_kontrol' => 'Evaluasi pascabedah dan lepas jahitan',
-            'status' => 'terjadwal',
-            'no_hp_pemilik' => '6285722050591',
-            'kode_reservasi' => 'RES-20261117-013',
-        ]);
-    }
-
-    private function buatHewan(string $nama, Pemilik $pemilik, string $jenis, string $ras): Hewan
-    {
-        // Ambil pilihan pertama kalau jenis_kelamin bertipe enum, selain itu pakai 'L'
-        $kolom = DB::selectOne("SHOW COLUMNS FROM hewan LIKE 'jenis_kelamin'");
-        preg_match("/^enum\('([^']+)'/", $kolom->Type, $cocok);
-
-        $this->urutanHewan++;
-
-        return Hewan::create([
-            'id_pemilik' => $pemilik->id_pemilik,
-            'no_rekam_medis' => 'RM-' . str_pad($this->urutanHewan, 4, '0', STR_PAD_LEFT),
-            'nama_hewan' => $nama,
-            'jenis' => $jenis,
-            'ras' => $ras,
-            'jenis_kelamin' => $cocok[1] ?? 'L',
-            'tgl_lahir' => '2024-01-01',
+        // ===== 6. LOG TINDAK LANJUT =====
+        LogTindakLanjut::create([
+            'id_kontrol' => $kontrolList['Choco']->id_kontrol,
+            'id_staff' => $admin->id_staff,
+            'hasil' => 'tidak_diangkat',
+            'catatan' => 'Halo Pak Dedi, Choco dijadwalkan kontrol...',
+            'waktu' => $today->copy()->subDay(),
+            'jenis_tindakan' => 'hubungi_whatsapp',
+            'petugas' => 'Admin',
         ]);
     }
 }
