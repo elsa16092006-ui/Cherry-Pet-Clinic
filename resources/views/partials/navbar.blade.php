@@ -1,6 +1,10 @@
+@php
+    $base = request()->routeIs('home') ? '' : url('/') . '/';
+@endphp
+
 <header class="navbar">
     <div class="container navbar__in">
-        <a href="#beranda" class="brand">
+        <a href="{{ $base }}#beranda" class="brand">
             <img src="{{ asset('images/logo.png') }}" alt="Logo Cherry Pet Clinic">
             <span>Cherry Pet Clinic</span>
         </a>
@@ -10,11 +14,11 @@
         </button>
 
         <nav class="navbar__menu" id="menu">
-            <a href="#beranda">BERANDA</a>
-            <a href="#layanan">LAYANAN</a>
-            <a href="#jadwal-dokter">JADWAL DOKTER</a>
-            <a href="#kontak">KONTAK</a>
-            <a href="#kontrol-ulang">KONTROL ULANG</a>
+            <a href="{{ $base }}#beranda">BERANDA</a>
+            <a href="{{ $base }}#layanan">LAYANAN</a>
+            <a href="{{ $base }}#jadwal-dokter">JADWAL DOKTER</a>
+            <a href="{{ $base }}#kontak">KONTAK</a>
+            <a href="{{ $base }}#kontrol-ulang">KONTROL ULANG</a>
             <a href="{{ route('login') }}" class="btn-login">
                 <i data-lucide="lock"></i> LOGIN ADMIN
             </a>
