@@ -24,7 +24,7 @@
             }, 5000);
         </script>
 
-    @elseif ($pendaftaran->status === 'Diterima')
+       @elseif (in_array($pendaftaran->status, ['Diterima', 'Selesai']))
         {{-- KONDISI 2: Sudah di-ACC Admin (Tiket Antrean Digital) --}}
         <h1 style="font-size:26px; font-weight:700; color:#243046; margin-bottom:6px;">Tiket Antrean Digital</h1>
         <p style="font-size:13px; color:#6B7A90; margin-bottom:24px;">
@@ -82,16 +82,29 @@
             </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
+               <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
             <a href="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ urlencode($pendaftaran->kode_reservasi) }}"
                target="_blank" rel="noopener"
                style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #A64B59; background:#fff; color:#A64B59; font-size:14px; font-weight:600; text-decoration:none;">
                 Unduh / Lihat QR
             </a>
-            <a href="#"
-               style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #A64B59; background:#A64B59; color:#fff; font-size:14px; font-weight:600; text-decoration:none;">
-                Lakukan Pembayaran
-            </a>
+
+            @php
+                $idTagihan = $pendaftaran->antrian?->pemeriksaan?->tagihan?->id_tagihan ?? null;
+            @endphp
+
+            @if ($idTagihan)
+                <a href="{{ route('owner.pembayaran.show', $idTagihan) }}"
+                   style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #A64B59; background:#A64B59; color:#fff; font-size:14px; font-weight:600; text-decoration:none;">
+                    Lakukan Pembayaran
+                </a>
+            @else
+                <a href="javascript:void(0)"
+                   onclick="alert('Tagihan belum dibuat oleh admin. Silakan tunggu hingga pemeriksaan selesai.')"
+                   style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #CBD6EA; background:#CBD6EA; color:#667388; font-size:14px; font-weight:600; text-decoration:none; cursor:not-allowed;">
+                    Menunggu Tagihan
+                </a>
+            @endif
         </div>
 
     @else

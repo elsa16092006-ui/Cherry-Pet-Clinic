@@ -12,6 +12,7 @@ use App\Http\Controllers\BarangController;
 use App\Http\Controllers\MutasiStokController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PengirimanStrukController;
+use App\Http\Controllers\PetOwnerPembayaranController;
 use App\Http\Controllers\TagihanController;
 use Illuminate\Support\Facades\Route;
 
@@ -97,4 +98,13 @@ Route::name('stok-kasir.')->group(function () {
 
     Route::post('pembayaran/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('tagihan.pembayaran.store');
     Route::post('pembayaran/{tagihan}/struk', [PengirimanStrukController::class, 'store'])->name('tagihan.struk.store');
+});
+
+// ===== Pembayaran (POV Pet Owner - Publik) =====
+Route::prefix('pembayaran-owner')->name('owner.pembayaran.')->group(function () {
+    Route::get('/{tagihan}', [PetOwnerPembayaranController::class, 'show'])->name('show');
+    Route::post('/{tagihan}/bayar', [PetOwnerPembayaranController::class, 'bayar'])->name('bayar');
+    Route::get('/{tagihan}/instruksi', [PetOwnerPembayaranController::class, 'instruksi'])->name('instruksi');
+    Route::get('/{tagihan}/berhasil', [PetOwnerPembayaranController::class, 'berhasil'])->name('berhasil');
+    Route::get('/{tagihan}/e-receipt', [PetOwnerPembayaranController::class, 'eReceipt'])->name('e-receipt');
 });

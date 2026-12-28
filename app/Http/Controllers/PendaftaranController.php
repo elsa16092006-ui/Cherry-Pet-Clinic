@@ -319,9 +319,15 @@ class PendaftaranController extends Controller
     }
         public function tiketAntrean($kode)
     {
-        $pendaftaran = Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])
+                $pendaftaran = Pendaftaran::with([
+            'hewan.pemilik',
+            'dokter',
+            'layanan',
+            'antrian.pemeriksaan.tagihan',
+        ])
             ->where('kode_reservasi', $kode)
             ->firstOrFail();
+
 
         $sedangDilayani = Antrian::whereDate('created_at', today())
             ->where('status_antrean', 'Dipanggil')
