@@ -117,13 +117,13 @@
             </div>
         </div>
 
-        <div class="panel">
+                <div class="panel">
             <div class="panel-head">Perlu dikerjakan</div>
             <div class="panel-body">
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Terima 3 pendaftaran baru</div><div class="kerja-sub">Dari formulir online</div></div>
-                    <button class="btn-lihat">Lihat</button>
+                    <div class="kerja-info"><div class="kerja-judul">Terima {{ $pendaftaranBaru }} pendaftaran baru</div><div class="kerja-sub">Dari formulir online</div></div>
+                    <a href="{{ route('pendaftaran.index', ['tab' => 'perlu_diterima']) }}" class="btn-lihat" style="text-decoration:none;">Lihat</a>
                 </div>
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
@@ -137,10 +137,11 @@
                 </div>
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Hubungi 5 pasien kontrol</div><div class="kerja-sub">Jadwal kontrol sudah lewat</div></div>
-                    <button class="btn-lihat">Lihat</button>
+                    <div class="kerja-info"><div class="kerja-judul">Hubungi {{ $kontrolTerlambat ?? 0 }} pasien kontrol</div><div class="kerja-sub">Jadwal kontrol sudah lewat</div></div>
+                    <a href="{{ url('/kontrol-ulang') }}" class="btn-lihat" style="text-decoration:none;">Lihat</a>
                 </div>
             </div>
         </div>
     </div>
+
 @endsection
