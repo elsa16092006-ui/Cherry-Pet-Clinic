@@ -170,7 +170,9 @@ class AuthController extends Controller
             ->get();
 
         // Hitung pasien selesai periksa yang belum punya tagihan
-        $perluDibuatTagihan = \App\Models\Pemeriksaan::doesntHave('tagihan')->count();
+        $perluDibuatTagihan = \App\Models\Pemeriksaan::whereNotNull('waktu_selesai')
+            ->doesntHave('tagihan')
+            ->count();
 
         // Hitung barang yang stoknya menipis (sesuaikan nama kolom jika berbeda)
         $stokMenipis = \App\Models\Barang::whereColumn('stok_saat_ini', '<=', 'stok_minimum')->count();
