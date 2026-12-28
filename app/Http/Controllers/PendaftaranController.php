@@ -286,12 +286,8 @@ class PendaftaranController extends Controller
             'status'         => 'Menunggu Verifikasi',
         ]);
 
-        return back()->with('reservasi_berhasil', [
-            'kode'          => $pendaftaran->kode_reservasi,
-            'nama_hewan'    => $hewan->nama_hewan,
-            'tgl_kunjungan' => $data['tgl_kunjungan'],
-            'jam_kunjungan' => $data['jam_kunjungan'],
-        ]);
+                return redirect()->route('reservasi.tiket', $pendaftaran->kode_reservasi);
+
     }
 
     public function cekDataPasien(Request $request)
@@ -320,5 +316,28 @@ class PendaftaranController extends Controller
             ],
         ]);
     }
+        public function tiketAntrean($kode)
+    {
+        $pendaftaran = Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])
+            ->where('kode_reservasi', $kode)
+            ->firstOrFail();
+
+        $sedangDilayani = Antrian::whereDate('created_at', today())
+            ->where('status_antrean', 'Dipanggil')
+            ->first();
+
+        $sisaAntrean = 0;
+        if ($pendaftaran->antrian && $pendaftaran->antrian->status_antrean === 'Menunggu') {
+            $pk = $pendaftaran->antrian->getKeyName();
+            $sisaAntrean = Antrian::whereDate('created_at', today())
+                ->where('status_antrean', 'Menunggu')
+                ->where($pk, '<', $pendaftaran->antrian->getKey())
+                ->count();
+        }
+
+
+        return view('reservasi.tiket', compact('pendaftaran', 'sedangDilayani', 'sisaAntrean'));
+    }
+
 
 }

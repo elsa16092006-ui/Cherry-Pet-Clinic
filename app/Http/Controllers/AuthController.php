@@ -153,7 +153,7 @@ class AuthController extends Controller
     }
 
     public function tampilkanSukses()   { return view('auth.sukses'); }
-       public function dashboard()
+           public function dashboard()
     {
         \Carbon\Carbon::setLocale('id');
 
@@ -169,8 +169,11 @@ class AuthController extends Controller
             ->orderBy('id_pendaftaran', 'asc')
             ->get();
 
-        return view('admin.dashboard', compact('pendaftaranBaru', 'antreanHariIni'));
+        $kontrolTerlambat = \App\Models\KontrolUlang::terlambat()->count();
+
+        return view('admin.dashboard', compact('pendaftaranBaru', 'antreanHariIni', 'kontrolTerlambat'));
     }
+
 
 
     public function logout(Request $request)

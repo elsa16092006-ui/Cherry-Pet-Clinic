@@ -8,6 +8,9 @@ use App\Http\Controllers\Api\StaffApiController;
 use App\Http\Controllers\Api\DokterApiController;
 use App\Http\Controllers\Api\JadwalPraktikApiController;
 use App\Http\Controllers\Api\LayananApiController;
+use App\Http\Controllers\Api\PemeriksaanApiController;
+use App\Http\Controllers\Api\KontrolUlangApiController;
+use App\Http\Controllers\Api\PermintaanJadwalApiController;
 use Illuminate\Support\Facades\Route;
 
 // REST API Modul Pemilik (GET only)
@@ -57,3 +60,21 @@ Route::get('/layanan', [LayananApiController::class, 'index'])->name('api.layana
 Route::get('/layanan/{id}', [LayananApiController::class, 'show'])
     ->whereNumber('id')
     ->name('api.layanan.show');
+    
+// REST API Modul Pemeriksaan (GET only)
+Route::get('/pemeriksaan', [PemeriksaanApiController::class, 'index'])->name('api.pemeriksaan.index');
+Route::get('/pemeriksaan/{id}', [PemeriksaanApiController::class, 'show'])
+    ->whereNumber('id')
+    ->name('api.pemeriksaan.show');
+
+// REST API Modul Kontrol Ulang (GET only)
+Route::get('/kontrol-ulang', [KontrolUlangApiController::class, 'index'])->name('api.kontrol-ulang.index');
+Route::get('/kontrol-ulang/{id}', [KontrolUlangApiController::class, 'show'])
+    ->whereNumber('id')
+    ->name('api.kontrol-ulang.show');
+
+// REST API Modul Permintaan Jadwal Ulang (GET only)
+Route::get('/permintaan-jadwal', [PermintaanJadwalApiController::class, 'index'])->name('api.permintaan-jadwal.index');
+Route::get('/permintaan-jadwal/{id}', [PermintaanJadwalApiController::class, 'show'])
+    ->whereNumber('id')
+    ->name('api.permintaan-jadwal.show');
