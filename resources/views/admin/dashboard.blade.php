@@ -22,7 +22,7 @@
         .panel-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; align-items: stretch; }
         .panel { background: #fff; border: 1px solid #CBD6EA; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
         .panel-head { background: #EAF0F7; padding: 16px 20px; font-size: 16px; font-weight: 600; color: #2F3B52; flex-shrink: 0; }
-        .panel-body { padding: 8px 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .panel-body { padding: 8px 20px; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
         .antre-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #EAF0F7; }
         .antre-item:last-child { border-bottom: none; }
         .antre-badge { background: #FAEEF0; color: #9E2A3B; font-weight: 600; font-size: 13px; padding: 10px 12px; border-radius: 10px; }
@@ -115,13 +115,14 @@
             </div>
         </div>
 
-        <div class="panel">
+                <div class="panel">
             <div class="panel-head">Perlu dikerjakan</div>
             <div class="panel-body">
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
                     <div class="kerja-info"><div class="kerja-judul">Terima {{ $pendaftaranBaru }} pendaftaran baru</div><div class="kerja-sub">Dari formulir online</div></div>
                     <a href="{{ route('pendaftaran.index') }}" class="btn-lihat">Lihat</a>
+
                 </div>
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
@@ -141,4 +142,5 @@
             </div>
         </div>
     </div>
+
 @endsection
