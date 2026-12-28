@@ -9,10 +9,16 @@
     $pemilik = $hewan?->pemilik;
     $dokter = $pendaftaran?->dokter;
 
-    $totalBayar = (float) $tagihan->pembayaran->sum('nominal');
+   $totalBayar = (float) $tagihan->pembayaran
+        ->filter(function ($p) {
+            $st = strtolower((string) ($p->status_pembayaran ?? $p->status ?? ''));
+            return str_contains($st, 'lunas') || str_contains($st, 'berhasil') || str_contains($st, 'paid');
+        })
+        ->sum('nominal');
+
     $sisa = max(0, (float) $tagihan->total_tagihan - $totalBayar);
     $statusRaw = strtolower((string) $tagihan->status_tagihan);
-    $isLunas = str_contains($statusRaw, 'lunas') || $sisa <= 0;
+    $isLunas = str_contains($statusRaw, 'lunas');
     $statusLabel = $isLunas ? 'Lunas' : 'Menunggu bayar';
     $nominalKonfirmasi = $sisa > 0 ? $sisa : (float) $tagihan->total_tagihan;
 
