@@ -45,7 +45,8 @@ class KontrolUlang extends Model
         static::creating(function ($k) {
             if (!$k->kode_reservasi) {
                 $seq = (static::max('id_kontrol') ?? 0) + 1;
-                $k->kode_reservasi = 'RES-' . date('Ymd') . '-' . str_pad($seq, 3, '0', STR_PAD_LEFT);
+                $k->kode_reservasi = 'RSV-' . date('Ymd') . '-' . str_pad($seq, 3, '0', STR_PAD_LEFT);
+
             }
         });
     }
@@ -121,14 +122,27 @@ class KontrolUlang extends Model
                      ->where('status_kontrol', 'terjadwal');
     }
 
-    public function scopeVerifikasi($query, $kode, $noHp)
+        public function scopeVerifikasi($query, $kode, $noHp)
     {
         $clean = preg_replace('/[^0-9]/', '', $noHp);
         if (str_starts_with($clean, '0')) {
             $clean = '62' . substr($clean, 1);
         }
-        
-        return $query->where('kode_reservasi', $kode)
-                     ->where('no_hp_pemilik', $clean);
+
+        return $query->where(function ($q) use ($kode) {
+                $q->where('kode_reservasi', $kode)
+                  ->orWhereHas('pemeriksaan.antrean.pendaftaran', function ($qp) use ($kode) {
+                      $qp->where('kode_reservasi', $kode);
+                  });
+            })
+            ->where(function ($q) use ($clean, $noHp) {
+                $q->where('no_hp_pemilik', $clean)
+                  ->orWhere('no_hp_pemilik', $noHp)
+                  ->orWhereHas('pemeriksaan.antrean.pendaftaran.hewan.pemilik', function ($qp) use ($clean, $noHp) {
+                      $qp->where('no_hp', $clean)
+                         ->orWhere('no_hp', $noHp);
+                  });
+            });
     }
+
 }
