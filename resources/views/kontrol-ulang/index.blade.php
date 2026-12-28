@@ -336,5 +336,15 @@
     });
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
+
+    window.addEventListener('load', function () {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (!tab) return;
+
+    const tombol = Array.from(document.querySelectorAll('button, a'))
+        .find(el => el.textContent.trim().toLowerCase() === tab.toLowerCase());
+
+    if (tombol) tombol.click();
+    });
 </script>
 @endsection
