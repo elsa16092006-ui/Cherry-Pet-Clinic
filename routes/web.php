@@ -8,6 +8,11 @@ use App\Http\Controllers\PemilikController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\KontrolUlangController; 
 use App\Http\Controllers\CekJadwalController;
+use App\Http\Controllers\BarangController;
+use App\Http\Controllers\MutasiStokController;
+use App\Http\Controllers\PembayaranController;
+use App\Http\Controllers\PengirimanStrukController;
+use App\Http\Controllers\TagihanController;
 use Illuminate\Support\Facades\Route;
 
 // ===== Route Beranda =====
@@ -17,13 +22,13 @@ Route::get('/', [BerandaController::class, 'index'])->name('home');
 Route::get('/login',            [AuthController::class, 'tampilkanLogin'])->name('login');
 Route::post('/login',           [AuthController::class, 'prosesLogin'])->name('login.proses');
 Route::get('/daftar',           [AuthController::class, 'tampilkanDaftar'])->name('daftar');
-Route::post('/daftar',          [AuthController::class, 'prosesDaftar'])->name('daftar.proses'); 
+Route::post('/daftar',          [AuthController::class, 'prosesDaftar'])->name('daftar.proses');
 Route::get('/lupa-sandi',       [AuthController::class, 'tampilkanLupaSandi'])->name('lupa.sandi');
 Route::post('/lupa-sandi',      [AuthController::class, 'prosesLupaSandi'])->name('lupa.sandi.proses');
 Route::get('/verifikasi-otp',   [AuthController::class, 'tampilkanVerifikasi'])->name('verifikasi.otp');
 Route::post('/verifikasi-otp',  [AuthController::class, 'prosesVerifikasiOtp'])->name('verifikasi.otp.proses');
 Route::post('/verifikasi-otp/kirim-ulang', [AuthController::class, 'kirimUlangOtp'])->name('verifikasi.otp.kirim-ulang');
-Route::get('/reset-sandi',      [AuthController::class, 'tampilkanReset'])->name('reset.sandi');
+Route::get('/reset-sandi',      [AuthController::class, 'tampilkanResetSandi'])->name('reset.sandi');
 Route::post('/reset-sandi',     [AuthController::class, 'prosesResetSandi'])->name('reset.sandi.proses');
 Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->name('sukses');
 
@@ -68,3 +73,28 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/kontrol-ulang/cek', [CekJadwalController::class, 'cek'])
     ->middleware('throttle:10,1')->name('kontrol.cek');
 Route::get('/kontrol-ulang/hasil', [CekJadwalController::class, 'hasil'])->name('kontrol.hasil');
+
+Route::name('stok-kasir.')->group(function () {
+    // Stok Obat & Alkes -> /stok-obat-alkes
+    Route::resource('stok-obat-alkes', BarangController::class)
+        ->except(['create', 'show', 'edit'])
+        ->names('barang')
+        ->parameters(['stok-obat-alkes' => 'barang']);
+
+    // Mutasi Stok -> /stok-obat-alkes/mutasi
+    Route::get('stok-obat-alkes/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
+    Route::post('stok-obat-alkes/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
+
+    // Pembayaran (Tagihan) -> /pembayaran
+    Route::resource('pembayaran', TagihanController::class)
+        ->only(['index', 'show', 'store'])
+        ->names('tagihan')
+        ->parameters(['pembayaran' => 'tagihan']);
+
+    Route::post('pembayaran/{tagihan}/tindakan', [TagihanController::class, 'storeTindakan'])->name('tagihan.tindakan.store');
+    Route::post('pembayaran/{tagihan}/obat', [TagihanController::class, 'storeObat'])->name('tagihan.obat.store');
+    Route::patch('pembayaran/{tagihan}/cancel', [TagihanController::class, 'cancel'])->name('tagihan.cancel');
+
+    Route::post('pembayaran/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('tagihan.pembayaran.store');
+    Route::post('pembayaran/{tagihan}/struk', [PengirimanStrukController::class, 'store'])->name('tagihan.struk.store');
+});
