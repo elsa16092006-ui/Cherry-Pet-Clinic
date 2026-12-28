@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Staff;
+use App\Models\Pendaftaran;
+
 
 class AuthController extends Controller
 {
@@ -151,11 +153,44 @@ class AuthController extends Controller
     }
 
     public function tampilkanSukses()   { return view('auth.sukses'); }
-    public function dashboard()
+               public function dashboard()
     {
         \Carbon\Carbon::setLocale('id');
-        return view('admin.dashboard');
+
+        $pendaftaranBaru = Pendaftaran::where('sumber', 'online')
+            ->where('status', 'Menunggu Verifikasi')
+            ->count();
+
+        $antreanHariIni = Pendaftaran::with(['hewan.pemilik', 'dokter', 'layanan', 'antrian'])
+            ->where('status', 'Diterima')
+            ->whereHas('antrian', function ($qa) {
+                $qa->where('status_antrean', '!=', 'Selesai');
+            })
+            ->orderBy('id_pendaftaran', 'asc')
+            ->get();
+
+        // Hitung pasien selesai periksa yang belum punya tagihan
+        $perluDibuatTagihan = \App\Models\Pemeriksaan::whereNotNull('waktu_selesai')
+            ->doesntHave('tagihan')
+            ->count();
+
+        // Hitung barang yang stoknya menipis (sesuaikan nama kolom jika berbeda)
+        $stokMenipis = \App\Models\Barang::whereColumn('stok_saat_ini', '<=', 'stok_minimum')->count();
+
+
+        $kontrolTerlambat = \App\Models\KontrolUlang::terlambat()->count();
+
+        return view('admin.dashboard', compact(
+            'pendaftaranBaru',
+            'antreanHariIni',
+            'perluDibuatTagihan',
+            'stokMenipis',
+            'kontrolTerlambat'
+        ));
     }
+
+
+
 
     public function logout(Request $request)
     {

@@ -10,6 +10,7 @@ class BerandaController extends Controller
 {
     public function index()
     {
+        $jumlahLayanan = \App\Models\Layanan::count();
         $klinik = (object) [
             'tagline' => 'Klinik Hewan Karang Kobar · Buka setiap hari',
             'jam_operasional' => 'Senin – Minggu, 08.00 – 21.00 WIB',

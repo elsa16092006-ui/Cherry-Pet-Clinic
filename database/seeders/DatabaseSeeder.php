@@ -10,7 +10,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('staff')->insert([
+        DB::table('staff')->insertOrIgnore([
+            'id_staff' => 1,
             'nama_staff' => 'Admin Cherry',
             'email' => 'admin@cherrypetclinic.com',
             'password_hash' => Hash::make('password123'),
@@ -19,9 +20,8 @@ class DatabaseSeeder extends Seeder
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-
         $this->call([
-            LandingSeeder::class,
+            KontrolUlangSeeder::class,
         ]);
     }
 }

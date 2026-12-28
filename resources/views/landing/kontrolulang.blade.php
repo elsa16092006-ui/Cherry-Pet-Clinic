@@ -34,9 +34,10 @@
                                 type="text"
                                 id="kode_reservasi"
                                 name="kode_reservasi"
-                                placeholder="RES-20261030-006"
-                                pattern="RES-\d{8}-\d{3}"
-                                title="Format: RES-YYYYMMDD-NNN, contoh RES-20261030-006"
+                                placeholder="RSV-20261228-XXXX"
+                                pattern="(RSV|RES)-\d{8}-[A-Za-z0-9]{3,4}"
+                                title="Format: RSV-YYYYMMDD-XXXX, contoh RSV-20261228-FVZ3"
+
                                 required>
                         </div>
                         <div class="form-group">
