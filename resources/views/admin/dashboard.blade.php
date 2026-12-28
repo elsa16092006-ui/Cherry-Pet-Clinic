@@ -64,7 +64,7 @@
                 <div class="stat-ikon kuning"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
                 <div class="stat-judul">Perlu dibuat tagihan</div>
             </div>
-            <div class="stat-angka">2</div>
+            <div class="stat-angka">{{ $perluDibuatTagihan ?? 0 }}</div>
             <div class="stat-sub">pasien selesai periksa</div>
         </div>
         <div class="stat-card">
@@ -72,7 +72,7 @@
                 <div class="stat-ikon merah"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></div>
                 <div class="stat-judul">Stok menipis</div>
             </div>
-            <div class="stat-angka">3</div>
+            <div class="stat-angka">{{ $stokMenipis ?? 0 }}</div>
             <div class="stat-sub">barang hampir habis</div>
         </div>
         <div class="stat-card">
@@ -89,7 +89,7 @@
         <div class="panel">
             <div class="panel-head">Antrean hari ini</div>
             <div class="panel-body">
-                                @forelse($antreanHariIni as $item)
+                @forelse($antreanHariIni as $item)
                     @php
                         $statusAntrean = $item->antrian->status_antrean ?? 'Menunggu';
                         $pillClass = $statusAntrean === 'Menunggu' ? 'kuning' : 'biru';
@@ -111,35 +111,45 @@
                         </div>
                     </div>
                 @endforelse
-
             </div>
         </div>
 
-                <div class="panel">
+        <div class="panel">
             <div class="panel-head">Perlu dikerjakan</div>
             <div class="panel-body">
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Terima {{ $pendaftaranBaru }} pendaftaran baru</div><div class="kerja-sub">Dari formulir online</div></div>
-                    <a href="{{ route('pendaftaran.index') }}" class="btn-lihat">Lihat</a>
+                    <div class="kerja-info">
+                        <div class="kerja-judul">Terima {{ $pendaftaranBaru }} pendaftaran baru</div>
+                        <div class="kerja-sub">Dari formulir online</div>
+                    </div>
+                    <a href="{{ route('pendaftaran.index', ['tab' => 'perlu_diterima']) }}" class="btn-lihat" style="text-decoration:none;">Lihat</a>
                 </div>
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Buat tagihan 2 pasien</div><div class="kerja-sub">Pemeriksaan sudah selesai</div></div>
-                    <button class="btn-lihat">Lihat</button>
+                    <div class="kerja-info">
+                        <div class="kerja-judul">Buat tagihan {{ $perluDibuatTagihan ?? 0 }} pasien</div>
+                        <div class="kerja-sub">Pemeriksaan sudah selesai</div>
+                    </div>
+                    <a href="{{ route('stok-kasir.tagihan.index', ['tab' => 'perlu_dibuat']) }}" class="btn-lihat" style="text-decoration:none;">Lihat</a>
                 </div>
                 <div class="kerja-item">
-                    <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Lihat 3 stok barang menipis</div><div class="kerja-sub">Barang hampir habis</div></div>
-                    <button class="btn-lihat">Lihat</button>
+                    <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" x2="21" y1="6" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+                    <div class="kerja-info">
+                        <div class="kerja-judul">Lihat {{ $stokMenipis ?? 0 }} stok barang menipis</div>
+                        <div class="kerja-sub">Barang hampir habis</div>
+                    </div>
+                    <a href="{{ route('stok-kasir.barang.index') }}" class="btn-lihat" style="text-decoration:none;">Lihat</a>
                 </div>
                 <div class="kerja-item">
                     <div class="kerja-ikon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></div>
-                    <div class="kerja-info"><div class="kerja-judul">Hubungi {{ $kontrolTerlambat }} pasien kontrol</div><div class="kerja-sub">Jadwal kontrol sudah lewat</div></div>
+                    <div class="kerja-info">
+                        <div class="kerja-judul">Hubungi {{ $kontrolTerlambat ?? 0 }} pasien kontrol</div>
+                        <div class="kerja-sub">Jadwal kontrol sudah lewat</div>
+                    </div>
                     <a href="{{ route('kontrol.index', ['tab' => 'terlambat']) }}" class="btn-lihat">Lihat</a>
                 </div>
             </div>
         </div>
     </div>
-
 @endsection

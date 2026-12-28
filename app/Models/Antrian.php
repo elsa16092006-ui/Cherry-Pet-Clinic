@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
 
 class Antrian extends Model
 {
@@ -33,4 +35,9 @@ class Antrian extends Model
     {
         return $this->hasMany(Pemeriksaan::class, 'id_antrean', 'id_antrean');
     }
+        public function pemeriksaan(): HasOne
+    {
+        return $this->hasOne(Pemeriksaan::class, 'id_antrean', 'id_antrean')->latestOfMany('id_pemeriksaan');
+    }
+
 }

@@ -55,6 +55,26 @@ class AntrianController extends Controller
     if (in_array($status, ['sedang diperiksa', 'sedang_diperiksa', 'diperiksa'], true)) {
         $antrian->update(['status_antrean' => 'Selesai']);
         $antrian->pendaftaran?->update(['status' => 'Selesai']);
+
+        $pemeriksaan = Pemeriksaan::firstOrCreate(
+            ['id_antrean' => $antrian->id_antrean],
+            [
+                'id_dokter'     => $antrian->pendaftaran?->id_dokter ?? 1,
+                'diagnosis'     => '-',
+                'catatan'       => 'Otomatis dibuat saat antrean selesai',
+                'waktu_selesai' => now(),
+            ]
+        );
+        if (is_null($pemeriksaan->waktu_selesai)) {
+            $pemeriksaan->update(['waktu_selesai' => now()]);
+        }
+
+        return back()->with('success', "Antrean {$antrian->nomor_antrean} telah selesai dan masuk ke daftar perlu dibuat tagihan.");
+    }
+
+    if (in_array($status, ['sedang diperiksa', 'sedang_diperiksa', 'diperiksa'], true)) {
+        $antrian->update(['status_antrean' => 'Selesai']);
+        $antrian->pendaftaran?->update(['status' => 'Selesai']);
         return back()->with('success', "Antrean {$antrian->nomor_antrean} telah selesai.");
     }
     Pemeriksaan::firstOrCreate(

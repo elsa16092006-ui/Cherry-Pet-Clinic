@@ -101,15 +101,37 @@
                                 </form>
                             @endif
                         </td>
-                    @elseif($isSelesai)
+                        
+                        @elseif($isSelesai)
+                        @php
+                            $tagihan = $antrian?->pemeriksaan?->tagihan;
+                            $statusTagihan = strtolower(trim((string) ($tagihan->status_tagihan ?? '')));
+                            $isLunas = in_array($statusTagihan, ['lunas', 'sudah lunas', 'paid', 'dibayar', 'terbayar', 'selesai'], true);
+                            $isMenungguBayar = $tagihan && !$isLunas && $statusTagihan !== 'batal';
+                        @endphp
                         <td class="m2-masuk">{{ $item->updated_at ? $item->updated_at->format('H.i') : '-' }}</td>
-                        <td><span class="m2-badge b-done">Lunas</span></td>
-                        <td style="text-align:right">
-                            <form method="POST" action="{{ route('pendaftaran.destroy', $item) }}" onsubmit="return confirm('Selesaikan dan hapus data pasien ini dari daftar?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="m2-btn">Selesaikan</button>
-                            </form>
+                        <td>
+                            @if($isLunas)
+                                <span class="m2-badge b-done">Lunas</span>
+                            @elseif($isMenungguBayar)
+                                <span class="m2-badge b-exam">Menunggu bayar</span>
+                            @else
+                                <span class="m2-badge b-wait">Perlu dibuat tagihan</span>
+                            @endif
+                            
                         </td>
+                        <td style="text-align:right">
+                            @if($isLunas)
+                                <form method="POST" action="{{ route('pendaftaran.destroy', $item) }}" onsubmit="return confirm('Selesaikan dan hapus data pasien ini dari daftar?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="m2-btn">Selesaikan</button>
+                                </form>
+                            @else
+                                <a href="{{ route('stok-kasir.tagihan.index', ['tab' => $isMenungguBayar ? 'menunggu_bayar' : 'perlu_dibuat']) }}" class="m2-btn">Buat/Bayar</a>
+                            @endif
+                        </td>
+
+
                     @else
                         <td>{{ $pemilik->wilayah ?? $pemilik->alamat ?? '-' }}</td>
                         <td class="m2-masuk">{{ $item->created_at ? 'Baru masuk ' . $item->created_at->format('H.i') : '-' }}</td>

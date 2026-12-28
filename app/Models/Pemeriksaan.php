@@ -58,4 +58,13 @@ class Pemeriksaan extends Model
     {
         return $this->antrean?->pendaftaran?->hewan?->pemilik;
     }
+    public function tagihan()
+{
+    return $this->hasOne(Tagihan::class, 'id_pemeriksaan', 'id_pemeriksaan');
+}
+    public function antrian(): BelongsTo
+{
+    return $this->belongsTo(Antrian::class, 'id_antrean', 'id_antrean');
+}
+
 }
