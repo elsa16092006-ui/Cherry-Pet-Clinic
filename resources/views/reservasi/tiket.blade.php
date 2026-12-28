@@ -82,6 +82,18 @@
             </div>
         </div>
 
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
+            <a href="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ urlencode($pendaftaran->kode_reservasi) }}"
+               target="_blank" rel="noopener"
+               style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #A64B59; background:#fff; color:#A64B59; font-size:14px; font-weight:600; text-decoration:none;">
+                Unduh / Lihat QR
+            </a>
+            <a href="#"
+               style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #A64B59; background:#A64B59; color:#fff; font-size:14px; font-weight:600; text-decoration:none;">
+                Lakukan Pembayaran
+            </a>
+        </div>
+
     @else
         {{-- KONDISI 3: Ditolak / Status lain --}}
         <div style="background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:40px; text-align:center;">
@@ -94,18 +106,6 @@
             <p style="color:#6B7A90; font-size:14px;">Silakan hubungi admin klinik untuk informasi lebih lanjut.</p>
         </div>
     @endif
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
-    <a href="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ urlencode($pendaftaran->kode_reservasi) }}"
-       target="_blank" rel="noopener"
-       style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #A64B59; background:#fff; color:#A64B59; font-size:14px; font-weight:600; text-decoration:none;">
-        Unduh / Lihat QR
-    </a>
-    <a href="#"
-       style="display:flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:10px; border:1.5px solid #A64B59; background:#A64B59; color:#fff; font-size:14px; font-weight:600; text-decoration:none;">
-        Lakukan Pembayaran
-    </a>
-</div>
-
 
 </div>
 @endsection

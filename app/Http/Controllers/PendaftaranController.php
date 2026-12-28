@@ -167,7 +167,7 @@ class PendaftaranController extends Controller
         return back()->with('nomor_antrean', $antrian->nomor_antrean);
     }
 
-    public function tolak(Request $request, Pendaftaran $pendaftaran)
+        public function tolak(Request $request, Pendaftaran $pendaftaran)
     {
         $validated = $request->validate([
             'alasan_tolak' => 'required|string|max:255',
@@ -179,9 +179,10 @@ class PendaftaranController extends Controller
             'alasan_tolak' => $validated['alasan_tolak'],
         ]);
 
-        return redirect()->route('pendaftaran.index', ['tab' => 'selesai'])
+        return redirect()->route('pendaftaran.index', ['tab' => 'perlu_diterima'])
                          ->with('success', 'Pendaftaran telah ditolak.');
     }
+
 
     public function edit(Pendaftaran $pendaftaran)
     {
