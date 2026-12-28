@@ -141,7 +141,14 @@
         document.querySelector('[name="no_hp"]').value = found.pemilik?.no_hp ?? '';
         document.querySelector('[name="alamat"]').value = found.pemilik?.alamat ?? '';
         document.querySelector('[name="nama_hewan"]').value = found.nama_hewan ?? '';
-        document.querySelector('[name="jenis_hewan"]').value = found.spesies ?? found.jenis_hewan ?? '';
+        const selectSpesies = document.querySelector('[name="jenis_hewan"]');
+        const nilaiSpesies = found.jenis ?? found.spesies ?? found.jenis_hewan ?? '';
+        if (selectSpesies && nilaiSpesies) {
+            const opsi = Array.from(selectSpesies.options).find(
+                opt => opt.value.toLowerCase() === nilaiSpesies.toLowerCase()
+            );
+            selectSpesies.value = opsi ? opsi.value : '';
+        }
         document.querySelector('[name="ras"]').value = found.ras ?? '';
         document.querySelector('[name="jenis_kelamin"]').value = found.jenis_kelamin ?? '';
     });

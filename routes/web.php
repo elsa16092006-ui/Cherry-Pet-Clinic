@@ -52,6 +52,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('antrian', AntrianController::class)->only(['index', 'destroy']);
     Route::patch('/antrian/{antrian}/lanjutkan', [AntrianController::class, 'lanjutkan'])
         ->name('antrian.lanjutkan');
+    Route::get('/tiket-antrean/{kode}', [PendaftaranController::class, 'tiketAntrean'])
+    ->name('reservasi.tiket');
 
  // ===== KONTROL ULANG - ADMIN =====
     Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index'])->name('kontrol.index');
