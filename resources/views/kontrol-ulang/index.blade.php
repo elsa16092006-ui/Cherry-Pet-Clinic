@@ -170,6 +170,16 @@
                     </td>
                     <td style="text-align: right;">
                         <div class="aksi-group">
+                            <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
+                                data-id="{{ $item->id_kontrol }}"
+                                data-nama-pemilik="{{ $item->pemilik->nama_pemilik }}"
+                                data-nama-hewan="{{ $item->hewan->nama_hewan }}"
+                                data-nomor-hp="{{ $item->no_hp_pemilik }}"
+                                data-kode-reservasi="{{ $item->kode_reservasi }}"
+                                data-waktu="{{ $item->tanggal_formatted }} jam {{ \Carbon\Carbon::parse($item->jam_kontrol)->format('H.i') }}"
+                                data-alasan="{{ $item->alasan }}">
+                                <i data-lucide="phone"></i> Hubungi
+                            </button>
                             <a href="{{ url('/kontrol-ulang/' . $item->id_kontrol . '/edit') }}"
                                class="btn-ubah" style="text-decoration: none;">Ubah</a>
                             <form method="POST" action="{{ url('/kontrol-ulang/' . $item->id_kontrol) }}"

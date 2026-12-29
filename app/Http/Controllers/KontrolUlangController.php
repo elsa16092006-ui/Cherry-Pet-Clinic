@@ -83,6 +83,11 @@ class KontrolUlangController extends Controller
         DB::transaction(function () use ($data, $kontrolUlang) {
             $kontrolUlang->update($data + ['status_kontrol' => 'terjadwal']);
 
+            // Jadwal berubah, jadi pengingat perlu dikirim lagi
+            $kontrolUlang->pengingats()
+                ->where('status_kirim', 'terkirim')
+                ->update(['status_kirim' => 'terjadwal', 'waktu_terkirim' => null]);
+
             // Geser waktu pengingat yang belum terkirim ke jadwal baru
             $waktuPengingat = [
                 'h_minus_1' => $kontrolUlang->tgl_kontrol->copy()->subDay()->setTime(9, 0),
@@ -108,7 +113,24 @@ class KontrolUlangController extends Controller
     // Dipanggil saat tombol WhatsApp di popup "Hubungi" diklik
     public function dihubungi(KontrolUlang $kontrolUlang)
     {
-        $kontrolUlang->update(['terakhir_dihubungi' => now()]);
+        DB::transaction(function () use ($kontrolUlang) {
+            $kontrolUlang->update(['terakhir_dihubungi' => now()]);
+
+            // Tandai pengingat yang masih terjadwal sebagai terkirim
+            $jumlah = $kontrolUlang->pengingats()
+                ->where('status_kirim', 'terjadwal')
+                ->update(['status_kirim' => 'terkirim', 'waktu_terkirim' => now()]);
+
+            // Kalau belum punya pengingat sama sekali, buat catatannya
+            if ($jumlah === 0 && !$kontrolUlang->pengingats()->where('status_kirim', 'terkirim')->exists()) {
+                $kontrolUlang->pengingats()->create([
+                    'saluran' => 'whatsapp',
+                    'jadwal_kirim' => now(),
+                    'status_kirim' => 'terkirim',
+                    'waktu_terkirim' => now(),
+                ]);
+            }
+        });
 
         return response()->json(['ok' => true]);
     }
