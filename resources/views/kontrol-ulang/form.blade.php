@@ -19,7 +19,7 @@
 
 <div class="fj-judul">
     <h2>{{ $jadwal->exists ? 'Ubah Jadwal Kontrol' : 'Atur Jadwal Kontrol' }}</h2>
-    <p>Pemilik akan diingatkan otomatis lewat WhatsApp</p>
+    <p>Kirim pengingat ke pemilik lewat tombol Hubungi</p>
 </div>
 
 <form method="POST" class="fj-grid"
@@ -79,13 +79,13 @@
         <input type="text" name="alasan" id="alasan" maxlength="500" required
                value="{{ old('alasan', $jadwal->alasan) }}">
 
-        <h3>Pengingat otomatis</h3>
+        <h3>Jadwal pengingat</h3>
         <label class="fj-saklar">
-            <span>Kirim 1 hari sebelum jadwal</span>
+            <span>Ingatkan 1 hari sebelum jadwal</span>
             <input type="checkbox" name="ingat_h1" value="1" @checked($ingatH1)>
         </label>
         <label class="fj-saklar">
-            <span>Kirim di hari kontrol, pagi hari</span>
+            <span>Ingatkan di hari kontrol, pagi hari</span>
             <input type="checkbox" name="ingat_hari_h" value="1" @checked($ingatHariH)>
         </label>
     </div>
