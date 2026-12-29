@@ -50,8 +50,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('pendaftaran/{pendaftaran}/tolak', [PendaftaranController::class, 'tolak'])->name('pendaftaran.tolak');
     Route::resource('pendaftaran', PendaftaranController::class);
 
-    Route::get('/reservasi', [PendaftaranController::class, 'formReservasi'])->name('reservasi.create');
-    Route::post('/reservasi', [PendaftaranController::class, 'simpanReservasi'])->name('reservasi.store');
+    Route::get('/reservasi', [PendaftaranController::class, 'formReservasi'])->name('reservasi.create')->withoutMiddleware('auth');
+    Route::post('/reservasi', [PendaftaranController::class, 'simpanReservasi'])->name('reservasi.store')->withoutMiddleware('auth');
     Route::get('/reservasi/cek-data', [PendaftaranController::class, 'cekDataPasien'])->name('reservasi.cekData');
 
 
@@ -60,7 +60,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/antrian/{antrian}/lanjutkan', [AntrianController::class, 'lanjutkan'])
         ->name('antrian.lanjutkan');
     Route::get('/tiket-antrean/{kode}', [PendaftaranController::class, 'tiketAntrean'])
-    ->name('reservasi.tiket');
+    ->name('reservasi.tiket')->withoutMiddleware('auth');
 
 // ===== CRUD LAYANAN =====
  Route::prefix('admin/layanan')->name('admin.layanan.')->group(function () {
