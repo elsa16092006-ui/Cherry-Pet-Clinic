@@ -44,9 +44,17 @@ class KontrolUlang extends Model
 
         static::creating(function ($k) {
             if (!$k->kode_reservasi) {
-                $seq = (static::max('id_kontrol') ?? 0) + 1;
-                $k->kode_reservasi = 'RSV-' . date('Ymd') . '-' . str_pad($seq, 3, '0', STR_PAD_LEFT);
+                $prefix = 'RSV-' . date('Ymd') . '-';
 
+                // Cari nomor terbesar hari ini, termasuk data yang sudah dihapus (soft delete)
+                $terbesar = static::withTrashed()
+                    ->where('kode_reservasi', 'like', $prefix . '%')
+                    ->lockForUpdate()
+                    ->pluck('kode_reservasi')
+                    ->map(fn ($kode) => (int) substr($kode, strlen($prefix)))
+                    ->max();
+
+                $k->kode_reservasi = $prefix . str_pad(($terbesar ?? 0) + 1, 3, '0', STR_PAD_LEFT);
             }
         });
     }
@@ -122,7 +130,7 @@ class KontrolUlang extends Model
                      ->where('status_kontrol', 'terjadwal');
     }
 
-        public function scopeVerifikasi($query, $kode, $noHp)
+    public function scopeVerifikasi($query, $kode, $noHp)
     {
         $clean = preg_replace('/[^0-9]/', '', $noHp);
         if (str_starts_with($clean, '0')) {
@@ -144,5 +152,4 @@ class KontrolUlang extends Model
                   });
             });
     }
-
 }

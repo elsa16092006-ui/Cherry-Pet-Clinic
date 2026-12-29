@@ -55,6 +55,7 @@
                     <td style="text-align: right;">
                         <div class="aksi-group">
                             <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
+                                data-id="{{ $item->id_kontrol }}"
                                 data-nama-pemilik="{{ $item->pemilik->nama_pemilik }}"
                                 data-nama-hewan="{{ $item->hewan->nama_hewan }}"
                                 data-nomor-hp="{{ $item->no_hp_pemilik }}"
@@ -98,20 +99,22 @@
                         </div>
                     </td>
                     <td>{{ $item->tgl_kontrol->locale('id')->isoFormat('D MMM YYYY') }}</td>
-                    <td><span class="badge badge-danger">Terlambat {{ $item->hari_terlambat }} hari</span></td>
+                    <td><span class="badge badge-danger">Terlambat {{ abs($item->hari_terlambat) }} hari</span></td>
                     <td>{{ $item->terakhir_dihubungi ? $item->terakhir_dihubungi->locale('id')->diffForHumans() : 'Belum pernah' }}</td>
                     <td style="text-align: right;">
                         <div class="aksi-group">
                             <button class="btn-hubungi" onclick="bukaModalHubungi(this)"
+                                data-id="{{ $item->id_kontrol }}"
                                 data-nama-pemilik="{{ $item->pemilik->nama_pemilik }}"
                                 data-nama-hewan="{{ $item->hewan->nama_hewan }}"
                                 data-nomor-hp="{{ $item->no_hp_pemilik }}"
                                 data-kode-reservasi="{{ $item->kode_reservasi }}"
                                 data-waktu="{{ $item->tgl_kontrol->locale('id')->isoFormat('D MMM YYYY') }}"
-                                data-terlambat="{{ $item->hari_terlambat }} hari">
+                                data-terlambat="{{ abs($item->hari_terlambat) }} hari">
                                 <i data-lucide="phone"></i> Hubungi
                             </button>
                             <button class="btn-ubah" onclick="bukaModalUbah(this)"
+                                data-id="{{ $item->id_kontrol }}"
                                 data-nama="{{ $item->hewan->nama_hewan }}"
                                 data-pemilik="{{ $item->pemilik->nama_pemilik }}"
                                 data-tanggal="{{ $item->tgl_kontrol->locale('id')->isoFormat('D MMM YYYY') }}">
@@ -196,6 +199,18 @@
 @include('kontrol-ulang.partials._modal-sukses-ubah')
 @include('kontrol-ulang.partials._modal-sukses')
 
+<!-- Form tersembunyi untuk menyimpan jadwal ulang -->
+<form id="form-jadwal-ulang" method="POST" style="display: none;">
+    @csrf
+    @method('PATCH')
+    <input type="hidden" name="tgl_kontrol">
+    <input type="hidden" name="jam_kontrol">
+</form>
+
+@if ($errors->any())
+    <script>alert(@json($errors->first()));</script>
+@endif
+
 <script>
     const descriptions = {
         'hari_ini': 'Pasien yang dijadwalkan kontrol hari ini',
@@ -214,7 +229,10 @@
     // =========================================
     // MODAL HUBUNGI (DINAMIS PER BARIS)
     // =========================================
+    let idHubungi = null;
+
     function bukaModalHubungi(btn) {
+        idHubungi = btn.dataset.id;
         const pemilik  = btn.dataset.namaPemilik;
         const hewan    = btn.dataset.namaHewan;
         const nomor    = btn.dataset.nomorHp;
@@ -251,6 +269,16 @@
         const pesan = document.getElementById('pesan-wa').value;
         const nomorFormat = nomor.replace(/[\s-]/g, '').replace(/^0/, '62');
         window.open('https://wa.me/' + nomorFormat + '?text=' + encodeURIComponent(pesan), '_blank');
+
+        // Catat waktu terakhir dihubungi, lalu muat ulang tab yang sedang dibuka
+        const tab = document.querySelector('.tab-btn.active').textContent.trim();
+        fetch("{{ url('/kontrol-ulang') }}/" + idHubungi + '/dihubungi', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        }).then(function (res) {
+            if (!res.ok) return alert('Gagal mencatat waktu dihubungi.');
+            window.location.href = "{{ url('/kontrol-ulang') }}?tab=" + encodeURIComponent(tab);
+        });
     }
 
     function tutupModalHubungi() {
@@ -263,14 +291,12 @@
     let dataUbahSementara = {};
 
     function bukaModalUbah(button) {
-        const nama = button.getAttribute('data-nama');
-        const pemilik = button.getAttribute('data-pemilik');
-        const tanggal = button.getAttribute('data-tanggal');
-        dataUbahSementara = { nama, pemilik, tanggalLama: tanggal };
+        const { id, nama, pemilik, tanggal } = button.dataset;
+        dataUbahSementara = { id };
         document.getElementById('modal-ubah-info').textContent =
             nama + ' · ' + pemilik + ' · jadwal lama ' + tanggal;
         document.getElementById('modal-ubah').style.display = 'flex';
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function tutupModalUbah() {
@@ -278,15 +304,19 @@
     }
 
     function simpanPerubahan() {
-        const tanggalBaru = document.getElementById('modal-ubah-tanggal').value;
-        const jamBaru = document.getElementById('modal-ubah-jam').value;
-        const tanggalFormatted = tanggalBaru ? formatTanggal(tanggalBaru) : 'Kamis, 12 Nov 2026';
-        document.getElementById('sukses-pasien').textContent = dataUbahSementara.nama + ' · ' + dataUbahSementara.pemilik;
-        document.getElementById('sukses-lama').textContent = dataUbahSementara.tanggalLama;
-        document.getElementById('sukses-baru').textContent = tanggalFormatted + ' · ' + jamBaru;
-        tutupModalUbah();
-        document.getElementById('modal-sukses-ubah').style.display = 'flex';
-        lucide.createIcons();
+        const tanggal = document.getElementById('modal-ubah-tanggal').value;
+        const jam = document.getElementById('modal-ubah-jam').value.replace('.', ':');
+
+        if (!tanggal || !jam) {
+            alert('Tanggal dan jam wajib diisi.');
+            return;
+        }
+
+        const form = document.getElementById('form-jadwal-ulang');
+        form.action = "{{ url('/kontrol-ulang') }}/" + dataUbahSementara.id + '/jadwal-ulang';
+        form.elements['tgl_kontrol'].value = tanggal;
+        form.elements['jam_kontrol'].value = jam;
+        form.submit();
     }
 
     function formatTanggal(tanggalStr) {
@@ -338,13 +368,25 @@
     if (typeof lucide !== 'undefined') lucide.createIcons();
 
     window.addEventListener('load', function () {
-    const tab = new URLSearchParams(window.location.search).get('tab');
-    if (!tab) return;
+        const tab = new URLSearchParams(window.location.search).get('tab');
+        if (!tab) return;
 
-    const tombol = Array.from(document.querySelectorAll('button, a'))
-        .find(el => el.textContent.trim().toLowerCase() === tab.toLowerCase());
+        const tombol = Array.from(document.querySelectorAll('button, a'))
+            .find(el => el.textContent.trim().toLowerCase() === tab.toLowerCase());
 
-    if (tombol) tombol.click();
+        if (tombol) tombol.click();
     });
+
+    // =========================================
+    // POPUP SUKSES SETELAH DATA TERSIMPAN
+    // =========================================
+    const hasilUbah = @json(session('ubah'));
+    if (hasilUbah) {
+        document.getElementById('sukses-pasien').textContent = hasilUbah.pasien;
+        document.getElementById('sukses-lama').textContent = hasilUbah.lama;
+        document.getElementById('sukses-baru').textContent =
+            formatTanggal(hasilUbah.baru) + ' · ' + hasilUbah.jam;
+        document.getElementById('modal-sukses-ubah').style.display = 'flex';
+    }
 </script>
 @endsection

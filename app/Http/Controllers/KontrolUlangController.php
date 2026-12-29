@@ -70,6 +70,49 @@ class KontrolUlangController extends Controller
         return redirect('/kontrol-ulang')->with('success', 'Jadwal berhasil diubah.');
     }
 
+    // Dipakai popup "Ubah Jadwal Kontrol" di tab Terlambat
+    public function jadwalUlang(Request $request, KontrolUlang $kontrolUlang)
+    {
+        $data = $request->validate([
+            'tgl_kontrol' => 'required|date|after:today',
+            'jam_kontrol' => 'required|date_format:H:i',
+        ]);
+
+        $lama = $kontrolUlang->tgl_kontrol->locale('id')->isoFormat('D MMM YYYY');
+
+        DB::transaction(function () use ($data, $kontrolUlang) {
+            $kontrolUlang->update($data + ['status_kontrol' => 'terjadwal']);
+
+            // Geser waktu pengingat yang belum terkirim ke jadwal baru
+            $waktuPengingat = [
+                'h_minus_1' => $kontrolUlang->tgl_kontrol->copy()->subDay()->setTime(9, 0),
+                'hari_h_pagi' => $kontrolUlang->tgl_kontrol->copy()->setTime(7, 0),
+            ];
+
+            foreach ($waktuPengingat as $saluran => $waktu) {
+                $kontrolUlang->pengingats()
+                    ->where('saluran', $saluran)
+                    ->where('status_kirim', 'terjadwal')
+                    ->update(['jadwal_kirim' => $waktu]);
+            }
+        });
+
+        return redirect('/kontrol-ulang')->with('ubah', [
+            'pasien' => $kontrolUlang->hewan->nama_hewan . ' · ' . $kontrolUlang->pemilik->nama_pemilik,
+            'lama' => $lama,
+            'baru' => $data['tgl_kontrol'],
+            'jam' => $data['jam_kontrol'],
+        ]);
+    }
+
+    // Dipanggil saat tombol WhatsApp di popup "Hubungi" diklik
+    public function dihubungi(KontrolUlang $kontrolUlang)
+    {
+        $kontrolUlang->update(['terakhir_dihubungi' => now()]);
+
+        return response()->json(['ok' => true]);
+    }
+
     public function destroy(KontrolUlang $kontrolUlang)
     {
         DB::transaction(function () use ($kontrolUlang) {

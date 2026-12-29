@@ -30,7 +30,7 @@ Route::post('/lupa-sandi',      [AuthController::class, 'prosesLupaSandi'])->nam
 Route::get('/verifikasi-otp',   [AuthController::class, 'tampilkanVerifikasi'])->name('verifikasi.otp');
 Route::post('/verifikasi-otp',  [AuthController::class, 'prosesVerifikasiOtp'])->name('verifikasi.otp.proses');
 Route::post('/verifikasi-otp/kirim-ulang', [AuthController::class, 'kirimUlangOtp'])->name('verifikasi.otp.kirim-ulang');
-Route::get('/reset-sandi',      [AuthController::class, 'tampilkanResetSandi'])->name('reset.sandi');
+Route::get('/reset-sandi',      [AuthController::class, 'tampilkanReset'])->name('reset.sandi');
 Route::post('/reset-sandi',     [AuthController::class, 'prosesResetSandi'])->name('reset.sandi.proses');
 Route::get('/sukses',           [AuthController::class, 'tampilkanSukses'])->name('sukses');
 
@@ -62,15 +62,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tiket-antrean/{kode}', [PendaftaranController::class, 'tiketAntrean'])
     ->name('reservasi.tiket');
 
- // ===== KONTROL ULANG - ADMIN =====
-    Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index'])->name('kontrol.index');
-    Route::get('/kontrol-ulang/create', [KontrolUlangController::class, 'create'])->name('kontrol.create');
-    Route::post('/kontrol-ulang', [KontrolUlangController::class, 'store'])->name('kontrol.store');
-    Route::get('/kontrol-ulang/{kontrolUlang}/edit', [KontrolUlangController::class, 'edit'])->name('kontrol.edit');
-    Route::put('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'update'])->name('kontrol.update');
-    Route::delete('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'destroy'])->name('kontrol.destroy');
-});
-
 // ===== CRUD LAYANAN =====
  Route::prefix('admin/layanan')->name('admin.layanan.')->group(function () {
     Route::get('/', [LayananController::class, 'index'])->name('index');
@@ -79,33 +70,6 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/{id}', [LayananController::class, 'update'])->name('update');
     Route::delete('/{id}', [LayananController::class, 'destroy'])->name('destroy');
 });
-
-// ===== Modul 2: Pemilik, Hewan, Pendaftaran, Antrian =====
-Route::get('beranda-klinik', [PendaftaranController::class, 'index'])->name('modul2.beranda');
-
-Route::resource('pemilik', PemilikController::class);
-Route::resource('hewan', HewanController::class);
-
-Route::get('pendaftaran/{pendaftaran}/periksa', [PendaftaranController::class, 'periksa'])->name('pendaftaran.periksa');
-Route::post('pendaftaran/{pendaftaran}/terima', [PendaftaranController::class, 'terima'])->name('pendaftaran.terima');
-Route::post('pendaftaran/{pendaftaran}/tolak', [PendaftaranController::class, 'tolak'])->name('pendaftaran.tolak');
-Route::resource('pendaftaran', PendaftaranController::class);
-
-Route::get('/reservasi', [PendaftaranController::class, 'formReservasi'])->name('reservasi.create');
-Route::post('/reservasi', [PendaftaranController::class, 'simpanReservasi'])->name('reservasi.store');
-Route::get('/reservasi/cek-data', [PendaftaranController::class, 'cekDataPasien'])->name('reservasi.cekData');
-
-
-Route::patch('antrian/{antrian}/status', [AntrianController::class, 'updateStatus'])->name('antrian.updateStatus');
-Route::resource('antrian', AntrianController::class)->only(['index', 'destroy']);
-Route::patch('/antrian/{antrian}/lanjutkan', [AntrianController::class, 'lanjutkan'])
-    ->name('antrian.lanjutkan');
-
-
-// ===== KONTROL ULANG - PET OWNER (publik, tidak perlu login) =====
-Route::get('/kontrol-ulang/cek', [CekJadwalController::class, 'cek'])
-    ->middleware('throttle:10,1')->name('kontrol.cek');
-Route::get('/kontrol-ulang/hasil', [CekJadwalController::class, 'hasil'])->name('kontrol.hasil');
 
 Route::name('stok-kasir.')->group(function () {
     // Stok Obat & Alkes -> /stok-obat-alkes
@@ -140,3 +104,19 @@ Route::prefix('pembayaran-owner')->name('owner.pembayaran.')->group(function () 
     Route::get('/{tagihan}/berhasil', [PetOwnerPembayaranController::class, 'berhasil'])->name('berhasil');
     Route::get('/{tagihan}/e-receipt', [PetOwnerPembayaranController::class, 'eReceipt'])->name('e-receipt');
 });
+
+// ===== KONTROL ULANG - ADMIN =====
+    Route::get('/kontrol-ulang', [KontrolUlangController::class, 'index'])->name('kontrol.index');
+    Route::get('/kontrol-ulang/create', [KontrolUlangController::class, 'create'])->name('kontrol.create');
+    Route::post('/kontrol-ulang', [KontrolUlangController::class, 'store'])->name('kontrol.store');
+    Route::get('/kontrol-ulang/{kontrolUlang}/edit', [KontrolUlangController::class, 'edit'])->name('kontrol.edit');
+    Route::put('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'update'])->name('kontrol.update');
+    Route::delete('/kontrol-ulang/{kontrolUlang}', [KontrolUlangController::class, 'destroy'])->name('kontrol.destroy');
+    Route::patch('/kontrol-ulang/{kontrolUlang}/jadwal-ulang', [KontrolUlangController::class, 'jadwalUlang'])->name('kontrol.jadwalUlang');
+    Route::post('/kontrol-ulang/{kontrolUlang}/dihubungi', [KontrolUlangController::class, 'dihubungi'])->name('kontrol.dihubungi');
+});
+
+// ===== KONTROL ULANG - PET OWNER (publik, tidak perlu login) =====
+Route::get('/kontrol-ulang/cek', [CekJadwalController::class, 'cek'])
+    ->middleware('throttle:10,1')->name('kontrol.cek');
+Route::get('/kontrol-ulang/hasil', [CekJadwalController::class, 'hasil'])->name('kontrol.hasil');
